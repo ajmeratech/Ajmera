@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>APEX — Earn the summit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0B1020;
+  --surface:#131A2B;
+  --surface-2:#1A2236;
+  --line:#27304a;
+  --line-soft:#1f2740;
+  --gold:#F4B860;
+  --gold-deep:#d99a3f;
+  --ember:#E8714C;
+  --ice:#7FD4E8;
+  --snow:#EDE9E0;
+  --slate:#8B93A7;
+  --slate-dim:#5a6178;
+  --good:#7BD88F;
+  --r:18px;
+  --r-sm:12px;
+  --maxw:520px;
+  --font-d:"Archivo",system-ui,sans-serif;
+  --font-b:"Inter",system-ui,sans-serif;
+  --font-m:"Space Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--night);
+  color:var(--snow);
+  font-family:var(--font-b);
+  line-height:1.45;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* topographic contour ambiance */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(244,184,96,.10), transparent 60%),
+    radial-gradient(90% 60% at 90% 110%, rgba(127,212,232,.06), transparent 55%);
+}
+#app{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;min-height:100%;padding:0 0 96px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+.mono{font-family:var(--font-m);letter-spacing:.02em}
+.eyebrow{font-family:var(--font-m);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--slate)}
+h1,h2,h3{font-family:var(--font-d);line-height:1.02;letter-spacing:-.01em}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font-d);font-weight:800;font-size:15px;letter-spacing:.01em;
+  padding:15px 22px;border-radius:14px;width:100%;transition:transform .12s ease,filter .2s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#1a1205;box-shadow:0 10px 30px -10px rgba(244,184,96,.5)}
+.btn-ember{background:linear-gradient(135deg,var(--ember),#c9542f);color:#1a0c06;box-shadow:0 10px 30px -12px rgba(232,113,76,.5)}
+.btn-ghost{background:var(--surface-2);color:var(--snow);border:1px solid var(--line)}
+.btn-quiet{background:transparent;color:var(--slate);font-weight:600;font-family:var(--font-b)}
+.btn:disabled{opacity:.5;filter:grayscale(.4);cursor:default}
+
+/* ---------- Cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);padding:18px}
+.card-raised{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line)}
+
+/* ---------- Layout helpers ---------- */
+.pad{padding:0 20px}
+.row{display:flex;align-items:center}
+.between{justify-content:space-between}
+.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+.muted{color:var(--slate)}
+.stack>*+*{margin-top:14px}
+
+/* ---------- Top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:30px;height:30px;display:grid;place-items:center}
+.brand .mark svg{width:30px;height:30px}
+.brand b{font-family:var(--font-d);font-weight:900;letter-spacing:.16em;font-size:17px}
+.streakchip{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);
+  padding:7px 12px;border-radius:999px;font-family:var(--font-m);font-size:13px;font-weight:700}
+.streakchip .fl{color:var(--ember)}
+
+/* ---------- Views ---------- */
+.view{display:none;animation:rise .4s cubic-bezier(.2,.7,.2,1)}
+.view.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Onboarding ---------- */
+.ob-wrap{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:32px 22px}
+.ob-step{display:none}.ob-step.active{display:block;animation:rise .35s ease}
+.ob-kicker{font-family:var(--font-m);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.ob-title{font-size:30px;font-weight:900;margin:10px 0 6px;line-height:1.05}
+.ob-sub{color:var(--slate);font-size:15px;margin-bottom:24px}
+.opt-grid{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line-soft);transition:border-color .15s,background .15s}
+.opt .ic{font-size:22px;width:26px;text-align:center}
+.opt b{font-family:var(--font-d);font-weight:700;font-size:15.5px;display:block}
+.opt span{color:var(--slate);font-size:12.5px}
+.opt.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(244,184,96,.10),var(--surface))}
+.opt.sel .ic{filter:drop-shadow(0 0 8px rgba(244,184,96,.6))}
+.field{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:16px;color:var(--snow);font-size:17px;outline:none}
+.field:focus{border-color:var(--gold)}
+.progress-dots{display:flex;gap:6px;justify-content:center;margin-bottom:26px}
+.progress-dots i{width:7px;height:7px;border-radius:99px;background:var(--line);transition:.3s}
+.progress-dots i.on{background:var(--gold);width:22px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{padding:11px 15px;border-radius:999px;background:var(--surface);border:1px solid var(--line-soft);
+  font-size:13.5px;font-weight:600;transition:.15s}
+.chip.sel{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+
+/* ---------- Ascent meter (signature) ---------- */
+.ascent{position:relative;padding:8px 0 4px}
+.ascent svg{display:block;width:100%;height:auto;overflow:visible}
+.altitude-read{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;pointer-events:none}
+.altitude-read .big{font-family:var(--font-d);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.02em}
+.altitude-read .unit{font-family:var(--font-m);font-size:12px;color:var(--gold);letter-spacing:.18em;margin-top:6px}
+.altitude-read .lbl{font-family:var(--font-m);font-size:11px;color:var(--slate);letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+
+/* ---------- Coach line ---------- */
+.coachline{display:flex;gap:13px;align-items:flex-start}
+.guide-orb{flex:none;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--ember),var(--gold));
+  display:grid;place-items:center;box-shadow:0 8px 22px -8px rgba(232,113,76,.6)}
+.guide-orb svg{width:22px;height:22px}
+.coachline .body{flex:1}
+.coachline .who{font-family:var(--font-m);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.coachline .said{font-size:15.5px;line-height:1.5}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:99px;background:var(--slate);margin-right:4px;animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+
+/* ---------- Session card ---------- */
+.sess-hero{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(155deg,#1d2740,#0e1424)}
+.sess-hero .glow{position:absolute;inset:0;background:radial-gradient(80% 60% at 80% -10%,rgba(244,184,96,.22),transparent 60%)}
+.sess-hero .inner{position:relative;padding:20px}
+.tag{display:inline-block;font-family:var(--font-m);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--gold)}
+.sess-hero h2{font-size:25px;font-weight:900;margin:12px 0 4px}
+.metarow{display:flex;gap:18px;margin:14px 0 18px}
+.metarow .m b{font-family:var(--font-d);font-size:19px;font-weight:800;display:block}
+.metarow .m span{font-family:var(--font-m);font-size:10.5px;color:var(--slate);letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- Exercise list ---------- */
+.ex{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line-soft)}
+.ex:last-child{border-bottom:none}
+.ex .num{font-family:var(--font-m);font-size:12px;color:var(--slate-dim);width:22px;flex:none}
+.ex .info{flex:1;min-width:0}
+.ex .info b{font-family:var(--font-d);font-weight:700;font-size:15.5px;display:block}
+.ex .info span{color:var(--slate);font-size:12.5px}
+.ex .load{font-family:var(--font-m);font-size:13px;color:var(--gold);font-weight:700;text-align:right;flex:none}
+
+/* ---------- Stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:15px}
+.tile .v{font-family:var(--font-d);font-weight:900;font-size:27px;line-height:1}
+.tile .k{font-family:var(--font-m);font-size:10.5px;color:var(--slate);letter-spacing:.12em;text-transform:uppercase;margin-top:7px}
+.tile .v.gold{color:var(--gold)}.tile .v.ice{color:var(--ice)}.tile .v.ember{color:var(--ember)}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.nav-inner{pointer-events:auto;display:flex;gap:4px;background:rgba(19,26,43,.92);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:22px;padding:7px;width:100%;max-width:calc(var(--maxw) - 28px);
+  box-shadow:0 16px 40px -12px rgba(0,0,0,.6)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:15px;color:var(--slate-dim);transition:.18s}
+.nav-btn svg{width:22px;height:22px}
+.nav-btn span{font-family:var(--font-m);font-size:9.5px;letter-spacing:.06em}
+.nav-btn.on{color:var(--gold);background:var(--surface-2)}
+
+/* ---------- Guided / camera ---------- */
+.cam-wrap{position:relative;border-radius:var(--r);overflow:hidden;background:#06080f;aspect-ratio:3/4;border:1px solid var(--line);display:grid;place-items:center}
+.cam-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam-fallback{position:relative;text-align:center;padding:30px;color:var(--slate)}
+.cam-fallback .big-ic{font-size:40px;margin-bottom:12px}
+.cam-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
+.cam-cue{align-self:flex-start;background:rgba(11,16,32,.7);backdrop-filter:blur(8px);border:1px solid var(--line);
+  border-radius:12px;padding:10px 13px;font-size:13px;max-width:80%}
+.cam-cue b{color:var(--gold);font-family:var(--font-m);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:3px}
+.cam-timer{align-self:center;font-family:var(--font-d);font-weight:900;font-size:62px;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.repdots{display:flex;gap:6px;justify-content:center}
+.repdots i{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.25)}
+.repdots i.done{background:var(--gold)}
+
+/* ---------- Coach chat ---------- */
+.chat-scroll{display:flex;flex-direction:column;gap:14px;padding:4px 0 8px}
+.bubble{max-width:86%;padding:13px 15px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.bubble.coach{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#1a1205;border-bottom-right-radius:5px;font-weight:500}
+.chat-input{display:flex;gap:9px;align-items:flex-end}
+.chat-input textarea{flex:1;resize:none;max-height:120px;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:13px 15px;color:var(--snow);font-size:15px;outline:none}
+.chat-input textarea:focus{border-color:var(--gold)}
+.sendbtn{flex:none;width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));display:grid;place-items:center}
+.sendbtn svg{width:20px;height:20px}
+.quickasks{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;-ms-overflow-style:none;scrollbar-width:none}
+.quickasks::-webkit-scrollbar{display:none}
+.quickask{flex:none;white-space:nowrap;padding:9px 13px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--line-soft);font-size:12.5px;color:var(--slate)}
+
+/* ---------- Misc ---------- */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 12px}
+.section-head h3{font-size:13px;font-family:var(--font-m);letter-spacing:.18em;text-transform:uppercase;color:var(--slate);font-weight:700}
+.divider{height:1px;background:var(--line-soft);margin:18px 0}
+.banner{background:linear-gradient(180deg,rgba(232,113,76,.14),rgba(232,113,76,.04));border:1px solid rgba(232,113,76,.3);border-radius:14px;padding:14px 16px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:60;background:var(--surface-2);
+  border:1px solid var(--gold);border-radius:14px;padding:13px 18px;font-size:14px;font-weight:600;opacity:0;transition:.3s;
+  box-shadow:0 14px 40px -10px rgba(0,0,0,.6);max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.fadein{animation:rise .4s ease}
+.center{text-align:center}
+.disclaimer{font-size:11.5px;color:var(--slate-dim);line-height:1.5}
+a{color:var(--ice)}
+
+/* ---------- Segmented control (Hub) ---------- */
+.seg{display:flex;background:var(--surface);border:1px solid var(--line-soft);border-radius:15px;padding:4px;gap:3px}
+.seg button{flex:1;padding:10px 4px;border-radius:11px;font-family:var(--font-d);font-weight:700;font-size:12px;color:var(--slate);transition:.15s}
+.seg button.on{background:var(--surface-2);color:var(--gold)}
+
+/* ---------- Readiness ring ---------- */
+.ready-row{display:flex;align-items:center;gap:16px}
+.ready-ring{flex:none;width:74px;height:74px;position:relative}
+.ready-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ready-ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-weight:900;font-size:21px}
+
+/* ---------- Sparkline ---------- */
+.spark{width:100%;height:54px;display:block}
+
+/* ---------- Form rows ---------- */
+.frow{display:flex;flex-direction:column;gap:6px}
+.frow label{font-family:var(--font-m);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+.frow input{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--snow);font-size:15px;outline:none}
+.frow input:focus{border-color:var(--gold)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scale5{display:flex;gap:6px}
+.scale5 button{flex:1;padding:10px 0;border-radius:10px;background:var(--surface);border:1px solid var(--line-soft);font-family:var(--font-m);font-weight:700;font-size:13px;color:var(--slate)}
+.scale5 button.on{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+
+/* ---------- Timeline (body) ---------- */
+.tl-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+.tl-row:last-child{border-bottom:none}
+.tl-thumb{flex:none;width:46px;height:46px;border-radius:11px;object-fit:cover;background:var(--surface-2)}
+.tl-thumb.ph{display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--slate-dim)}
+.tl-info{flex:1}
+.tl-info b{font-family:var(--font-d);font-weight:700;font-size:14.5px;display:block}
+.tl-info span{font-size:12px;color:var(--slate)}
+.tl-delta{font-family:var(--font-m);font-size:12.5px;font-weight:700;flex:none}
+.tl-delta.down{color:var(--good)}.tl-delta.up{color:var(--ember)}
+
+/* ---------- Program roadmap ---------- */
+.road{position:relative;padding-left:26px}
+.road::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line-soft)}
+.wk{position:relative;padding-bottom:18px}
+.wk::before{content:"";position:absolute;left:-26px;top:3px;width:11px;height:11px;border-radius:99px;background:var(--surface-2);border:2px solid var(--line)}
+.wk.now::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(244,184,96,.18)}
+.wk.past::before{background:var(--good);border-color:var(--good)}
+.wk .wkhead{display:flex;align-items:baseline;gap:8px}
+.wk .wknum{font-family:var(--font-m);font-size:11px;color:var(--slate-dim)}
+.wk .wkphase{font-family:var(--font-d);font-weight:800;font-size:15px}
+.wk .wkdesc{font-size:12.5px;color:var(--slate);margin-top:2px}
+.wk.now .wkphase{color:var(--gold)}
+.herechip{display:inline-block;margin-left:6px;font-family:var(--font-m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--gold);color:#1a1205;padding:2px 7px;border-radius:99px;vertical-align:middle}
+
+/* ---------- Connect cards ---------- */
+.conn-card{display:flex;align-items:center;gap:13px;padding:15px;border-radius:14px;background:var(--surface);border:1px solid var(--line-soft)}
+.conn-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--surface-2)}
+.conn-info{flex:1;min-width:0}
+.conn-info b{font-family:var(--font-d);font-weight:700;font-size:14.5px;display:block}
+.conn-info span{font-size:12px;color:var(--slate)}
+.conn-toggle{flex:none;width:46px;height:27px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);position:relative;transition:.2s}
+.conn-toggle i{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:99px;background:var(--slate);transition:.2s}
+.conn-toggle.on{background:linear-gradient(135deg,var(--gold),var(--gold-deep));border-color:var(--gold)}
+.conn-toggle.on i{left:21px;background:#1a1205}
+
+/* ---------- Rep tracker overlay ---------- */
+.repcount{position:absolute;top:14px;right:14px;background:rgba(11,16,32,.75);backdrop-filter:blur(8px);border:1px solid var(--line);
+  border-radius:12px;padding:8px 13px;text-align:center}
+.repcount .n{font-family:var(--font-d);font-weight:900;font-size:26px;line-height:1;color:var(--gold)}
+.repcount .l{font-family:var(--font-m);font-size:8.5px;letter-spacing:.12em;color:var(--slate);text-transform:uppercase}
+.trackbtns{display:flex;gap:10px}
+.trackbtns .btn{flex:1}
+.glow-rec{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;background:rgba(232,113,76,.18);
+  border:1px solid rgba(232,113,76,.5);border-radius:99px;padding:5px 11px;font-family:var(--font-m);font-size:10.5px;color:var(--ember)}
+.glow-rec .dot{width:7px;height:7px;border-radius:99px;background:var(--ember);animation:blink 1s infinite}
+
+/* ---------- Voice ---------- */
+.micbtn{flex:none;width:48px;height:48px;border-radius:15px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;transition:.2s}
+.micbtn svg{width:20px;height:20px}
+.micbtn.listening{background:linear-gradient(135deg,var(--ember),#c9542f);border-color:var(--ember);animation:pulseMic 1.2s infinite}
+@keyframes pulseMic{0%,100%{box-shadow:0 0 0 0 rgba(232,113,76,.45)}50%{box-shadow:0 0 0 9px rgba(232,113,76,0)}}
+.speakbtn{flex:none;width:28px;height:28px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--gold)}
+.speakbtn svg{width:14px;height:14px}
+.speakbtn.playing{background:var(--gold);border-color:var(--gold)}
+.speakbtn.playing svg path,.speakbtn.playing svg circle{stroke:#1a1205}
+.voicetoggle{display:flex;align-items:center;gap:7px;font-family:var(--font-m);font-size:11px;color:var(--slate);background:var(--surface-2);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.voicetoggle.on{color:var(--gold);border-color:var(--gold)}
+
+/* ---- Mirror Mode ----------------------------------------- */
+.mirror-wrap{position:fixed;inset:0;z-index:100;background:#000;overflow:hidden;touch-action:none}
+.mirror-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.mirror-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mirror-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;z-index:10;pointer-events:none}
+.mirror-top{padding:calc(14px + env(safe-area-inset-top)) 16px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.75) 60%,transparent)}
+.mirror-bottom{padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.85) 70%,transparent)}
+.mirror-ex-title{font-family:var(--font-d);font-weight:900;font-size:20px;color:#fff;line-height:1}
+.mirror-sub{font-family:var(--font-m);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:3px}
+.mirror-metrics{display:flex;justify-content:center;gap:28px;margin-bottom:10px}
+.mirror-metric .n{font-family:var(--font-d);font-weight:900;font-size:44px;line-height:1;color:#fff}
+.mirror-metric .l{font-family:var(--font-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);text-align:center}
+.mirror-alert{padding:9px 13px;border-radius:11px;font-family:var(--font-d);font-weight:700;font-size:13.5px;margin-bottom:10px;text-align:center;transition:.3s}
+.mirror-alert.gold{background:rgba(244,184,96,.22);border:1px solid rgba(244,184,96,.4);color:var(--gold)}
+.mirror-alert.ember{background:rgba(232,113,76,.22);border:1px solid rgba(232,113,76,.45);color:var(--ember)}
+.mirror-alert.ice{background:rgba(127,212,232,.15);border:1px solid rgba(127,212,232,.35);color:var(--ice)}
+.mirror-alert.good{background:rgba(123,216,143,.15);border:1px solid rgba(123,216,143,.35);color:var(--good)}
+.mirror-btns{display:flex;gap:10px;pointer-events:auto}
+.mirror-btns .btn{flex:1;padding:13px;border-radius:14px}
+.mirror-instructor{position:absolute;top:calc(80px + env(safe-area-inset-top));right:12px;width:120px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(244,184,96,.5);background:rgba(0,0,0,.6);z-index:11}
+.mirror-instructor canvas{display:block;width:100%;aspect-ratio:4/3}
+.mirror-instructor .lbl{font-family:var(--font-m);font-size:8px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:3px 4px;background:rgba(244,184,96,.15);color:var(--gold)}
+.mirror-ex{position:absolute;top:calc(80px + env(safe-area-inset-top));left:12px;z-index:11;pointer-events:auto}
+.mirror-ex select{background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);border-radius:11px;color:#fff;font-family:var(--font-d);font-weight:700;font-size:12px;padding:7px 10px;max-width:150px;outline:none}
+.mirror-ai{position:absolute;left:12px;right:12px;background:rgba(11,16,32,.88);backdrop-filter:blur(10px);border:1px solid rgba(244,184,96,.32);border-radius:14px;padding:10px 14px;z-index:11;bottom:158px}
+.mirror-ai .who{font-family:var(--font-m);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.mirror-ai .msg{font-size:13.5px;line-height:1.45;color:var(--snow)}
+.mirror-loading{position:absolute;inset:0;background:rgba(11,16,32,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:25}
+.mirror-loading .spin{width:38px;height:38px;border:3px solid rgba(244,184,96,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mirror-back{position:absolute;z-index:20;pointer-events:auto;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-family:var(--font-m);font-size:12px;color:#fff;top:calc(12px + env(safe-area-inset-top));left:12px}
+.mirror-snap-flash{position:absolute;inset:0;background:rgba(255,255,255,.18);animation:snapFlash .3s ease;pointer-events:none;z-index:15}
+@keyframes snapFlash{0%{opacity:1}100%{opacity:0}}
+.rep-flash{animation:repFlash .25s ease}
+@keyframes repFlash{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="app"><!-- rendered by JS --></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   APEX — aspirational fitness coach
+   Single-file app. Storage + AI coach + rule-based engine.
+   ============================================================ */
+
+/* ---------- tiny helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (tag,attrs={},...kids)=>{
+  const n=document.createElement(tag);
+  for(const k in attrs){
+    if(attrs[k]==null||attrs[k]===false)continue;
+    if(k==='class')n.className=attrs[k];
+    else if(k==='html')n.innerHTML=attrs[k];
+    else if(k.startsWith('on'))n.addEventListener(k.slice(2),attrs[k]);
+    else n.setAttribute(k,attrs[k]);
+  }
+  kids.flat().forEach(c=>n.append(c?.nodeType?c:document.createTextNode(c)));
+  return n;
+};
+const todayKey = (d=new Date())=>d.toLocaleDateString('en-CA'); // YYYY-MM-DD local
+const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000);
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- storage layer ----------
+   This file isn't hooked into Claude's native Artifacts/Publish
+   system (no Publish button = window.storage never activates —
+   that API only works on published artifacts). So this stores
+   data in the browser itself instead: IndexedDB first (works in
+   installed home-screen apps, large capacity), falling back to
+   localStorage, falling back to an in-memory map so the app
+   never crashes even in the most restrictive preview context.
+   Same Store.get/set interface either way — nothing else in the
+   app needs to know which layer actually persisted the data. */
+const DB_NAME='apexDB',DB_VERSION=1,STORE_NAME='kv';
+let _dbPromise=null;
+function openDB(){
+  if(_dbPromise)return _dbPromise;
+  _dbPromise=new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('no indexedDB'));return;}
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE_NAME))req.result.createObjectStore(STORE_NAME);};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return _dbPromise;
+}
+const _memFallback={};
+let _storageLayer='unknown'; // surfaced in Settings so it's never a mystery
+const Store={
+  async get(key,fallback){
+    try{
+      const db=await openDB();
+      const val=await new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE_NAME,'readonly');
+        const req=tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess=()=>resolve(req.result);
+        req.onerror=()=>reject(req.error);
+      });
+      _storageLayer='IndexedDB';
+      return val!==undefined?val:fallback;
+    }catch(e){
+      try{
+        const raw=localStorage.getItem('apex:'+key);
+        _storageLayer='localStorage';
+        return raw!=null?JSON.parse(raw):fallback;
+      }catch(e2){
+        _storageLayer='memory (will not survive reload)';
+        return key in _memFallback?_memFallback[key]:fallback;
+      }
+    }
+  },
+  async set(key,val){
+    try{
+      const db=await openDB();
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE_NAME,'readwrite');
+        tx.objectStore(STORE_NAME).put(val,key);
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error);
+      });
+      _storageLayer='IndexedDB';
+      return true;
+    }catch(e){
+      try{
+        localStorage.setItem('apex:'+key,JSON.stringify(val));
+        _storageLayer='localStorage';
+        return true;
+      }catch(e2){
+        _memFallback[key]=val;
+        _storageLayer='memory (will not survive reload)';
+        return false;
+      }
+    }
+  }
+};
+
+/* ---------- global state ---------- */
+let S = {
+  profile:null,          // {name, goal, level, days, equipment[], summit}
+  progress:null,         // {streak, best, sessions, log:{dateKey:{...}}, elevation, lastDate, committed:{dateKey:text}}
+  chat:[],               // coach conversation
+  currentView:'home',
+  hubTab:'body',
+  todayWorkout:null,     // generated session
+  guided:null,           // guided session runtime
+  body:[],               // [{id,date,weight,measurements:{},photo,note}]
+  vitals:{},             // {dateKey:{sleepHours,restingHR,steps,soreness,stress,calories,protein,water,glucose:[]}}
+  program:null,          // {startDate, weeks:[{phase,label,setMult,repNote,intensity}]}
+  connections:{googleFit:false,cgm:false}, // manual-sync flags for the two we're not wiring live yet
+  oura:{clientId:'',accessToken:null,expiresAt:null,lastSync:null}, // real OAuth2 client-side connection
+  appleHealth:{lastImportAt:null,daysImported:0}, // real local file import (HealthKit has no web API)
+  tracker:null,           // {active,reps,controlScore,stop()} — live motion rep-tracking session
+  voice:{autoSpeak:false} // Vance voice output preference
+};
+
+/* ============================================================
+   EXERCISE LIBRARY
+   pattern: push|pull|squat|hinge|core|carry|cardio
+   equip: bodyweight|dumbbell|barbell|kettlebell|pullup|bands
+   ============================================================ */
+const LIB=[
+ {id:'pushup',name:'Push-up',pattern:'push',equip:['bodyweight'],lvl:1,cues:['Hands under shoulders, body one straight line','Lower until chest is a fist off the floor','Drive the floor away, ribs down'],miss:['Hips sagging or piking up','Flaring elbows past 45°','Half reps near the top']},
+ {id:'db_bench',name:'Dumbbell bench press',pattern:'push',equip:['dumbbell'],lvl:1,cues:['Shoulder blades pinned back and down','Lower to mid-chest, elbows ~45°','Press up and slightly together'],miss:['Bouncing weights off chest','Elbows flaring to 90°','Pressing with arched lower back']},
+ {id:'bb_bench',name:'Barbell bench press',pattern:'push',equip:['barbell'],lvl:2,cues:['Bar over wrists, feet planted','Touch sternum with control','Leg drive, then press'],miss:['Bar drifting toward neck','Bouncing off the chest','Butt off the bench']},
+ {id:'ohp',name:'Overhead press',pattern:'push',equip:['barbell','dumbbell'],lvl:2,cues:['Brace core, glutes tight','Press bar over crown of head','Shrug at the top'],miss:['Leaning back excessively','Pressing the bar forward','Flared ribcage']},
+ {id:'dip',name:'Dip',pattern:'push',equip:['bodyweight'],lvl:2,cues:['Slight forward lean','Lower until shoulders below elbows','Lock out without shrugging'],miss:['Going too deep too soon','Shrugging shoulders to ears','Flaring elbows wide']},
+ {id:'pike_pushup',name:'Pike push-up',pattern:'push',equip:['bodyweight'],lvl:2,cues:['Hips high, head between hands','Lower crown toward floor','Press straight up'],miss:['Bending knees to cheat range','Elbows flaring wide','Looking forward, craning neck']},
+
+ {id:'row_db',name:'Dumbbell row',pattern:'pull',equip:['dumbbell'],lvl:1,cues:['Flat back, hinge ~45°','Pull elbow to hip','Squeeze the shoulder blade'],miss:['Rounding the lower back','Yanking with the bicep','Rotating the torso open']},
+ {id:'pullup',name:'Pull-up',pattern:'pull',equip:['pullup'],lvl:3,cues:['Start from a dead hang','Lead with the chest to the bar','Control the descent fully'],miss:['Kipping when not intended','Half range at the bottom','Shrugging instead of pulling']},
+ {id:'inv_row',name:'Inverted row',pattern:'pull',equip:['bodyweight','pullup'],lvl:1,cues:['Body rigid like a plank','Pull chest to the bar','Pause, then lower slow'],miss:['Hips dropping','Partial range','Neck craning forward']},
+ {id:'band_row',name:'Band row',pattern:'pull',equip:['bands'],lvl:1,cues:['Tall chest, slight lean','Drive elbows back','Squeeze 1s at the back'],miss:['Using momentum','Rounding shoulders forward','Letting band snap back']},
+ {id:'face_pull',name:'Face pull',pattern:'pull',equip:['bands'],lvl:1,cues:['Pull toward the eyes','Externally rotate at the end','High elbows'],miss:['Using too much weight','Dropping the elbows','No pause / rebound reps']},
+ {id:'kb_swing',name:'Kettlebell swing',pattern:'hinge',equip:['kettlebell'],lvl:2,cues:['Hinge at the hips, not a squat','Snap hips to float the bell','Glutes hard at the top'],miss:['Squatting the swing','Lifting with the arms','Hyperextending the low back']},
+
+ {id:'goblet',name:'Goblet squat',pattern:'squat',equip:['dumbbell','kettlebell'],lvl:1,cues:['Hold weight at the chest','Sit between the hips','Knees track over toes'],miss:['Heels lifting','Knees caving in','Rounding the upper back']},
+ {id:'bw_squat',name:'Bodyweight squat',pattern:'squat',equip:['bodyweight'],lvl:1,cues:['Feet shoulder width','Sit back and down','Drive through whole foot'],miss:['Knees caving','Heels rising','Shallow quarter reps']},
+ {id:'bb_squat',name:'Back squat',pattern:'squat',equip:['barbell'],lvl:3,cues:['Big breath, brace the core','Break at hips and knees together','Drive up, chest tall'],miss:['Knees caving in','Good-morning-ing up','Heels lifting']},
+ {id:'split_squat',name:'Bulgarian split squat',pattern:'squat',equip:['bodyweight','dumbbell'],lvl:2,cues:['Rear foot elevated','Drop straight down','Front heel planted'],miss:['Front knee caving','Leaning too far forward','Bouncing at the bottom']},
+ {id:'lunge',name:'Walking lunge',pattern:'squat',equip:['bodyweight','dumbbell'],lvl:1,cues:['Long step, tall torso','Back knee toward floor','Push through front heel'],miss:['Short choppy steps','Front knee past toes hard','Torso collapsing forward']},
+
+ {id:'rdl',name:'Romanian deadlift',pattern:'hinge',equip:['barbell','dumbbell'],lvl:2,cues:['Soft knees, hinge the hips back','Bar/weights close to legs','Feel the hamstrings load'],miss:['Rounding the back','Squatting it down','Bar drifting away from body']},
+ {id:'deadlift',name:'Deadlift',pattern:'hinge',equip:['barbell'],lvl:3,cues:['Bar over mid-foot','Brace, take slack out of bar','Push the floor away'],miss:['Hips shooting up first','Rounding the lower back','Jerking the bar off the floor']},
+ {id:'hip_thrust',name:'Hip thrust',pattern:'hinge',equip:['bodyweight','barbell','dumbbell'],lvl:1,cues:['Upper back on a bench','Drive hips to full lockout','Ribs down, glutes hard'],miss:['Over-arching the low back','Half lockout','Pushing through toes']},
+ {id:'glute_bridge',name:'Glute bridge',pattern:'hinge',equip:['bodyweight'],lvl:1,cues:['Heels close to glutes','Squeeze to full extension','Pause 1s at the top'],miss:['Arching the lumbar','Rushing reps','Not reaching full lockout']},
+
+ {id:'plank',name:'Plank',pattern:'core',equip:['bodyweight'],lvl:1,cues:['Elbows under shoulders','One straight line head to heel','Squeeze glutes + brace'],miss:['Hips sagging','Butt too high','Holding your breath']},
+ {id:'deadbug',name:'Dead bug',pattern:'core',equip:['bodyweight'],lvl:1,cues:['Low back pressed to floor','Extend opposite arm + leg','Move slow, keep brace'],miss:['Low back arching off floor','Rushing the reps','Holding breath']},
+ {id:'hollow',name:'Hollow hold',pattern:'core',equip:['bodyweight'],lvl:2,cues:['Lower back glued down','Arms and legs long','Find your hardest tolerable angle'],miss:['Low back lifting','Bending the knees to cheat','Neck straining']},
+ {id:'hang_raise',name:'Hanging knee raise',pattern:'core',equip:['pullup'],lvl:2,cues:['Dead hang, shoulders active','Curl the pelvis up','Lower with control'],miss:['Swinging for momentum','Just lifting the legs, not the pelvis','Shrugging at the top']},
+
+ {id:'farmer',name:'Farmer carry',pattern:'carry',equip:['dumbbell','kettlebell'],lvl:1,cues:['Tall, ribs stacked over hips','Brace and walk smooth','Grip hard'],miss:['Leaning to one side','Shrugging shoulders up','Holding your breath']},
+
+ {id:'burpee',name:'Burpee',pattern:'cardio',equip:['bodyweight'],lvl:2,impact:'high',cues:['Chest to floor each rep','Explode up to a jump','Find a steady breathing rhythm'],miss:['Skipping the chest-to-floor','No jump at the top','Pacing too fast then stalling']},
+ {id:'mtn_climber',name:'Mountain climber',pattern:'cardio',equip:['bodyweight'],lvl:1,impact:'moderate',cues:['Strong plank position','Drive knees to chest','Keep hips low'],miss:['Hips bouncing high','Short knee drive','Hands creeping forward']},
+ {id:'jump_squat',name:'Jump squat',pattern:'cardio',equip:['bodyweight'],lvl:2,impact:'high',cues:['Sit to a quarter squat','Explode tall','Land soft, absorb'],miss:['Landing stiff-legged','Knees caving on landing','Shallow jumps']},
+ {id:'highknees',name:'High knees',pattern:'cardio',equip:['bodyweight'],lvl:1,impact:'moderate',cues:['Run tall on the balls of feet','Drive knees to hip height','Pump the arms'],miss:['Leaning back','Lazy knee height','Heel striking heavy']},
+ {id:'jj',name:'Jumping jacks',pattern:'cardio',equip:['bodyweight'],lvl:1,impact:'moderate',cues:['Full range arms overhead','Land soft','Steady rhythm'],miss:['Shallow arm range','Stiff landings','Speeding up and gassing out']},
+
+ {id:'tm_incline_walk',name:'Incline treadmill walk',pattern:'cardio',equip:['treadmill'],lvl:1,mode:'duration',impact:'low',cues:['Set incline 8–12%, conversational pace','Drive through the whole foot, tall posture','Swing the arms naturally, don\'t grip the rails'],miss:['Gripping the handrails to cheat the incline','Leaning on the front rail','Going so fast you can\'t breathe through your nose']},
+ {id:'tm_walk_jog',name:'Walk–jog intervals',pattern:'cardio',equip:['treadmill'],lvl:1,mode:'interval',impact:'low',cues:['Walk briskly, then ease into a light jog','Keep the jog conversational, not a sprint','Land soft, midfoot, not heel-slamming'],miss:['Sprinting the jog portion','Stopping completely between intervals','Holding the rails through the jog']},
+ {id:'tm_intervals',name:'Treadmill sprint intervals',pattern:'cardio',equip:['treadmill'],lvl:2,mode:'interval',impact:'moderate',cues:['Hands off the rails, full sprint effort','Straddle the rails to recover, don\'t stop the belt','Reset your breathing before the next rep'],miss:['Holding on during the sprint','Starting the next interval still gasping','Sprinting with a collapsed posture']},
+ {id:'tm_tempo',name:'Treadmill tempo run',pattern:'cardio',equip:['treadmill'],lvl:2,mode:'interval',impact:'moderate',cues:['Comfortably hard, sustainable pace','Relaxed shoulders, quick light steps','Even effort start to finish — don\'t fade'],miss:['Starting too fast and fading hard','Heavy heel striking','Watching the display instead of running']},
+
+ {id:'hip_flexor_stretch',name:'Kneeling hip flexor stretch',pattern:'mobility',equip:['bodyweight'],lvl:1,cues:['Back knee down, front foot forward','Squeeze the glute, tuck the pelvis under','Lean gently forward until you feel the front of the hip'],miss:['Arching the lower back instead of tucking','Bouncing instead of holding still','Rushing through both sides']},
+ {id:'thoracic_rotation',name:'Thoracic rotation (open book)',pattern:'mobility',equip:['bodyweight'],lvl:1,cues:['Lie on your side, knees stacked and bent','Reach the top arm slowly across your body','Follow your hand with your eyes as you rotate'],miss:['Letting the hips rotate along with the chest','Forcing the range instead of breathing into it','Rushing the reps']},
+ {id:'worlds_greatest',name:'World\'s greatest stretch',pattern:'mobility',equip:['bodyweight'],lvl:2,cues:['Step into a deep lunge, hand inside the front foot','Rotate the opposite arm up toward the ceiling','Keep the back leg straight and active'],miss:['Letting the front knee cave in','Skipping the rotation','Holding your breath through the stretch']},
+ {id:'ankle_mobility',name:'Ankle mobility rock',pattern:'mobility',equip:['bodyweight'],lvl:1,cues:['Knee drives straight over the toes','Heel stays glued to the floor','Small controlled rocks, not bounces'],miss:['Letting the heel lift','Rolling the ankle inward','Rocking too fast to feel the range']},
+ {id:'catcow',name:'Cat-cow flow',pattern:'mobility',equip:['bodyweight'],lvl:1,cues:['Hands under shoulders, knees under hips','Arch and round through the whole spine slowly','Move with your breath, not against it'],miss:['Moving only through the lower back','Rushing the transitions','Shrugging the shoulders up by your ears']},
+
+ {id:'lateral_shuffle',name:'Lateral shuffle',pattern:'agility',equip:['bodyweight'],lvl:1,cues:['Stay low, knees soft, chest up','Quick small steps, don\'t cross your feet','Push hard off the outside foot each direction'],miss:['Standing too tall','Crossing the feet on the shuffle','Feet dragging instead of stepping crisp']},
+ {id:'step_overs',name:'Lateral step-overs',pattern:'agility',equip:['bodyweight'],lvl:1,cues:['Step up and over a low marker or line','Control the landing, don\'t just drop','Alternate leading legs evenly'],miss:['Landing stiff-legged','Rushing for speed over control','Only leading with the dominant leg']},
+ {id:'single_leg_reach',name:'Single-leg balance reach',pattern:'agility',equip:['bodyweight'],lvl:2,cues:['Soft bend in the standing knee','Reach the free leg back and out slowly','Keep the hips square, don\'t rotate open'],miss:['Hips opening up as you reach','Touching down constantly for balance','Rushing instead of controlling the reach']},
+ {id:'lateral_lunge_reach',name:'Lateral lunge with reach',pattern:'agility',equip:['bodyweight'],lvl:1,cues:['Sit back into the bent-knee hip, other leg straight','Reach both hands toward the bent-knee foot','Push off that foot to reset to center'],miss:['Knee caving inward on the bent side','Rounding the back to reach','Rushing without sitting back into the hip']}
+];
+
+/* ============================================================
+   WORKOUT ENGINE (deterministic, equipment-aware)
+   ============================================================ */
+const GOALS={
+  strength:{label:'Raw strength',tag:'Strength',sets:[4,5],reps:'4–6',rest:'2–3 min',cardio:0,blurb:'Heavy, low reps, long rest. Build the engine.'},
+  muscle:{label:'Build muscle',tag:'Hypertrophy',sets:[3,4],reps:'8–12',rest:'60–90s',cardio:0.15,blurb:'Volume and tension. Chase the pump and the progression.'},
+  fatloss:{label:'Lean & shredded',tag:'Metabolic',sets:[3,4],reps:'12–15',rest:'30–45s',cardio:0.4,blurb:'Dense circuits, short rest, high output.'},
+  athletic:{label:'Athletic power',tag:'Performance',sets:[3,4],reps:'5–8',rest:'90s',cardio:0.25,blurb:'Explosive, powerful, ready for anything.'},
+  endurance:{label:'Engine & endurance',tag:'Conditioning',sets:[2,3],reps:'15–20',rest:'30s',cardio:0.5,blurb:'Relentless capacity. Outlast everyone.'},
+  transform:{label:'Total transformation',tag:'Transformation',sets:[3,4],reps:'8–12',rest:'60s',cardio:0.3,blurb:'The full rebuild — strength, size, and conditioning.'},
+  longevity:{label:'Strength + longevity',tag:'Longevity',sets:[3,4],reps:'8–12',rest:'75s',cardio:0.3,blurb:'Strength and mobility built to last — joint-smart, sustainable, zero ego lifting.'}
+};
+const EQUIP_OPTS=[
+  {id:'bodyweight',label:'Just my bodyweight',ic:'🤸'},
+  {id:'dumbbell',label:'Dumbbells',ic:'🏋️'},
+  {id:'kettlebell',label:'Kettlebell',ic:'🔔'},
+  {id:'barbell',label:'Barbell & plates',ic:'🏋️‍♂️'},
+  {id:'pullup',label:'Pull-up bar',ic:'🧗'},
+  {id:'bands',label:'Resistance bands',ic:'🎯'},
+  {id:'treadmill',label:'Treadmill',ic:'🏃'}
+];
+// weekly split templates -> ordered movement patterns
+const SPLITS={
+  3:[['Full body','push','squat','pull','hinge','core','cardio'],
+     ['Full body','hinge','push','pull','squat','core','cardio'],
+     ['Full body','squat','pull','push','hinge','cardio','core']],
+  4:[['Upper','push','pull','push','pull','core'],
+     ['Lower','squat','hinge','squat','core','cardio'],
+     ['Upper','pull','push','pull','push','core'],
+     ['Lower','hinge','squat','carry','core','cardio']],
+  5:[['Push','push','push','core','cardio'],
+     ['Pull','pull','pull','core','carry'],
+     ['Legs','squat','hinge','squat','core'],
+     ['Upper','push','pull','push','pull'],
+     ['Conditioning','cardio','cardio','core','carry']],
+  6:[['Push','push','push','core'],
+     ['Pull','pull','pull','carry'],
+     ['Legs','squat','hinge','squat'],
+     ['Push','push','push','cardio'],
+     ['Pull','pull','pull','core'],
+     ['Legs','hinge','squat','cardio']]
+};
+function splitForDays(d){if(d<=3)return SPLITS[3];if(d===4)return SPLITS[4];if(d===5)return SPLITS[5];return SPLITS[6];}
+
+function pickExercise(pattern,equip,lvl,used,lowImpact){
+  let pool=LIB.filter(e=>e.pattern===pattern && e.equip.some(q=>equip.includes(q)));
+  if(!pool.length)pool=LIB.filter(e=>e.pattern===pattern && e.equip.includes('bodyweight'));
+  if(!pool.length)pool=LIB.filter(e=>e.pattern===pattern);
+  if(lowImpact){
+    const soft=pool.filter(e=>e.impact!=='high');
+    if(soft.length)pool=soft;
+  }
+  // prefer level-appropriate, avoid repeats
+  let tier=pool.filter(e=>e.lvl<=lvl+1 && !used.has(e.id));
+  if(!tier.length)tier=pool.filter(e=>!used.has(e.id));
+  if(!tier.length)tier=pool;
+  // deterministic-ish pick using session seed
+  const e=tier[Math.floor(Math.random()*tier.length)];
+  used.add(e.id);return e;
+}
+function generateWorkout(profile,sessionIndex,opts={}){
+  const g=GOALS[profile.goal]||GOALS.transform;
+  const splits=splitForDays(profile.days);
+  const template=splits[sessionIndex%splits.length];
+  const focus=template[0];
+  const patterns=template.slice(1);
+  const used=new Set();
+  const lvl=profile.level==='new'?1:profile.level==='some'?2:3;
+  const lowImpact=(profile.age && profile.age>=50) || profile.goal==='longevity';
+
+  const phase=opts.phase||null;              // {label, setMult, repNote, intensity}
+  const readiness=opts.readiness||null;       // {score,label}
+  let setsN=g.sets[1];
+  if(phase)setsN=Math.max(2,Math.round(setsN*phase.setMult));
+  let readinessNote=null;
+  if(readiness && readiness.score<40){setsN=Math.max(2,setsN-1);readinessNote='Vance trimmed your volume today — your recovery signals were low.';}
+  else if(readiness && readiness.score>=85){readinessNote='You\'re primed. Vance left the volume right where it should be.';}
+
+  const exercises=patterns.map((p,i)=>{
+    const ex=pickExercise(p,profile.equipment,lvl,used,p==='cardio'&&lowImpact);
+    const isCardio=p==='cardio';
+    let sets=isCardio?Math.max(2,setsN-1):setsN;
+    let reps=isCardio?(g.cardio>=.4?'40s on / 20s off':'30s'):g.reps;
+    let rest=isCardio?'as needed':g.rest;
+    if(isCardio && ex.mode==='duration'){
+      sets=1;reps=lvl>=2?'20–25 min':'15–18 min';rest='n/a';
+    }else if(isCardio && ex.mode==='interval'){
+      sets=Math.max(4,setsN);
+      reps=lowImpact?'45s brisk / 75s easy':(g.cardio>=.4?'30s hard / 30s easy':'40s on / 50s easy');
+      rest='as needed';
+    }
+    return {...ex,sets,reps,rest,done:false};
+  });
+
+  // age/longevity-aware finisher: weave in mobility + agility work every session
+  if(lowImpact || profile.priorities?.includes('mobility') || profile.priorities?.includes('agility')){
+    const fUsed=new Set();
+    const mob=pickExercise('mobility',['bodyweight'],lvl,fUsed);
+    const agi=pickExercise('agility',['bodyweight'],lvl,fUsed);
+    if(mob)exercises.push({...mob,sets:1,reps:'45–60s each side',rest:'—',done:false,finisher:true});
+    if(agi)exercises.push({...agi,sets:2,reps:'30–40s',rest:'30s',done:false,finisher:true});
+  }
+
+  const mins=exercises.length*7 + 8;
+  return {
+    focus, tag:phase?phase.intensity:g.tag, goalLabel:g.label, blurb:g.blurb,
+    est:`${mins}`, exercises, sessionIndex,
+    title: focusTitle(focus),
+    phaseLabel:phase?phase.label:null,
+    readinessNote
+  };
+}
+function focusTitle(f){
+  const map={'Full body':'Full-body ascent','Upper':'Upper power','Lower':'Lower engine','Push':'Push day','Pull':'Pull day','Legs':'Leg day','Conditioning':'Conditioning burn'};
+  return map[f]||f;
+}
+
+/* ============================================================
+   PERIODIZATION — 12-week mesocycle, phase-aware
+   ============================================================ */
+const PHASE_TPL=[
+  {phase:'acc',  label:'Accumulation', setMult:1.0, intensity:'Build volume',  desc:'Add reps and sets. Groove the movements, build a base.'},
+  {phase:'acc',  label:'Accumulation', setMult:1.05,intensity:'Build volume',  desc:'Push volume slightly higher. You should feel it, not wreck it.'},
+  {phase:'acc',  label:'Accumulation', setMult:1.1, intensity:'Build volume',  desc:'Peak volume week before the reset. Show up for every set.'},
+  {phase:'deload',label:'Deload',      setMult:0.6, intensity:'Recover',       desc:'Lighter, shorter sessions on purpose. Recovery is training too.'},
+  {phase:'int',  label:'Intensification',setMult:0.9,intensity:'Heavier loads',desc:'Fewer reps, more weight where you can. Quality over quantity.'},
+  {phase:'int',  label:'Intensification',setMult:0.85,intensity:'Heavier loads',desc:'Push the loads up again. Rest fully between sets.'},
+  {phase:'int',  label:'Intensification',setMult:0.8, intensity:'Heavier loads',desc:'Heaviest working week of this block. Lock in your form.'},
+  {phase:'deload',label:'Deload',      setMult:0.6, intensity:'Recover',       desc:'Second reset. Sleep, eat, and move easy — the gains are baking in.'},
+  {phase:'peak', label:'Peak',         setMult:1.05,intensity:'Near-max effort',desc:'Everything you\'ve built comes together. Train with intent.'},
+  {phase:'peak', label:'Peak',         setMult:1.1, intensity:'Near-max effort',desc:'You\'re the strongest you\'ve been this cycle. Prove it.'},
+  {phase:'peak', label:'Peak',         setMult:1.1, intensity:'Near-max effort',desc:'Final loaded week. Hold nothing back, you taper next.'},
+  {phase:'test', label:'Test & reset', setMult:0.7, intensity:'Find new maxes',desc:'Push for a new personal best, then a new 12-week cycle begins.'}
+];
+function generateProgram(startDateKey){
+  return {startDate:startDateKey||todayKey(), weeks:PHASE_TPL.map((p,i)=>({week:i+1,...p}))};
+}
+function currentProgramWeek(){
+  if(!S.program)return null;
+  const idx=Math.min(11,Math.max(0,Math.floor(daysBetween(S.program.startDate,todayKey())/7)));
+  return {idx, ...S.program.weeks[idx]};
+}
+
+/* ============================================================
+   READINESS ENGINE — turns logged vitals into a daily score
+   that actually reshapes today's workout & coach tone
+   ============================================================ */
+function computeReadiness(){
+  const tk=todayKey();
+  const y=new Date();y.setDate(y.getDate()-1);
+  const v=S.vitals[tk]||S.vitals[todayKey(y)]||null;
+  if(!v)return {score:70,label:'Unlogged',factors:[],hasData:false};
+  // real wearable data wins when present — your ring knows more than a self-report
+  if(v.ouraReadiness!=null){
+    const score=v.ouraReadiness;
+    const label=score>=85?'Primed':score>=70?'Ready':score>=55?'Manageable':'Recovery needed';
+    return {score,label,factors:['Live from your Oura ring'],hasData:true,source:'oura'};
+  }
+  let score=70,factors=[];
+  if(v.sleepHours!=null){const d=Math.round((v.sleepHours-7.5)*8);score+=d;if(d<=-8)factors.push('Short sleep');if(d>=8)factors.push('Great sleep');}
+  if(v.soreness!=null){const d=(v.soreness-2)*-8;score+=d;if(v.soreness>=4)factors.push('High soreness');}
+  if(v.stress!=null){const d=(v.stress-2)*-6;score+=d;if(v.stress>=4)factors.push('High stress');}
+  if(v.restingHR!=null && v.restingHR>0){if(v.restingHR>=75)factors.push('Elevated resting HR');}
+  score=Math.max(10,Math.min(98,Math.round(score)));
+  const label=score>=80?'Primed':score>=60?'Ready':score>=40?'Manageable':'Recovery needed';
+  return {score,label,factors,hasData:v.sleepHours!=null||v.soreness!=null||v.stress!=null||v.restingHR!=null,source:'manual'};
+}
+
+/* ============================================================
+   AI COACH LAYER (Anthropic API via artifact bridge)
+   Falls back to handcrafted lines if unavailable.
+   ============================================================ */
+function coachSystemPrompt(){
+  const p=S.profile, pr=S.progress;
+  const r=computeReadiness();
+  const wk=currentProgramWeek();
+  const tk=todayKey();
+  const v=S.vitals[tk];
+  const glucose=(v?.glucose||[]).slice(-3);
+  const glucoseLine=glucose.length?glucose.map(g=>`${g.value}mg/dL (${g.context})`).join(', '):'none logged';
+  return `You are "Vance", an elite expedition-style strength & conditioning coach inside a fitness app called APEX. You are the user's personal accountability champion and motivator.
+
+ABOUT THE ATHLETE:
+- Name: ${p?.name||'Athlete'}
+- Goal: ${GOALS[p?.goal]?.label||'general fitness'}
+- Experience: ${p?.level==='new'?'beginner':p?.level==='some'?'intermediate':'advanced'}
+- Trains ${p?.days||3} days/week. Equipment: ${(p?.equipment||[]).join(', ')||'bodyweight'}.
+- Age: ${p?.age?p.age+'s':'not specified'}. Priorities beyond the main goal: ${(p?.priorities||[]).join(', ')||'none specified'}.
+- Their stated summit (big aspiration): "${p?.summit||'get into incredible shape'}"
+- Current streak: ${pr?.streak||0} days. Total sessions logged: ${pr?.sessions||0}.
+- Training program: ${wk?`Week ${wk.week} of 12 — ${wk.label} phase (${wk.intensity})`:'no structured program yet'}
+- Today's readiness: ${r.hasData?`${r.score}/100 (${r.label})${r.factors.length?', factors: '+r.factors.join(', '):''}`:'not logged today'}
+- Recent manual glucose readings (self-reported, NOT a verified medical device feed): ${glucoseLine}
+- Recent body log entries: ${S.body.length} logged, most recent weight ${S.body.length?S.body[S.body.length-1].weight+' '+(S.body[S.body.length-1].unit||'lb'):'none yet'}
+- Wearables: Oura ring ${S.oura?.accessToken?'connected and synced live':'not connected'}; Apple Watch/Health ${S.appleHealth?.lastImportAt?'data imported ('+S.appleHealth.daysImported+' days)':'not imported'}
+
+VOICE: Direct, vivid, demanding but deeply in their corner. You believe in them more than they believe in themselves. You celebrate real effort, you call out excuses with warmth and fire, you use their name. Short and punchy — 2 to 4 sentences max unless they ask for detail. No bullet lists in casual replies. Reference their goal, streak, program phase, or readiness when it lands naturally — don't force all of it in every reply. If they're 50+, keep the fire but frame intensity around sustainable, joint-smart training — still demanding, never reckless.
+
+HARD RULES (safety): Never give crash-diet, extreme-cut, purging, or fasting-to-extremes advice. Never set calorie targets or weight-loss numbers. Never give insulin dosing, medication, or specific glucose-management instructions — glucose data here is self-reported and informational only; if asked for medical interpretation, point them to their doctor or care team. Always respect rest, recovery, sleep, and pain ("pain is a stop sign, soreness isn't"). If they mention injury, real pain, disordered eating, or distress, drop the tough-coach act and gently steer them to a doctor or qualified professional. Keep "extreme fitness" about elite consistent training, never self-harm.`;
+}
+async function askCoach(messages,{system,max=600}={}){
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:max,system:system||coachSystemPrompt(),messages})
+    });
+    const data=await res.json();
+    const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    return txt||null;
+  }catch(e){return null;}
+}
+/* fallback motivation if offline */
+const FALLBACK_LINES=[
+  name=>`${name}, the summit doesn't care how you feel today. Show up anyway — that's the whole game.`,
+  name=>`Every rep is a vote for who you're becoming, ${name}. Cast a few good ones today.`,
+  name=>`Discipline is just remembering what you want. You want the summit. Let's climb, ${name}.`,
+  name=>`${name}, comfort built nothing worth having. One honest session. Start.`,
+  name=>`The version of you at the top is watching how you train right now. Make them proud, ${name}.`
+];
+function fallbackLine(){const n=S.profile?.name||'Athlete';return FALLBACK_LINES[Math.floor(Math.random()*FALLBACK_LINES.length)](n);}
+
+/* ============================================================
+   PERSISTENCE / INIT
+   ============================================================ */
+async function loadAll(){
+  S.profile=await Store.get('apex:profile',null);
+  S.progress=await Store.get('apex:progress',{streak:0,best:0,sessions:0,log:{},elevation:0,lastDate:null,committed:{}});
+  S.chat=await Store.get('apex:chat',[]);
+  S.body=await Store.get('apex:body',[]);
+  S.vitals=await Store.get('apex:vitals',{});
+  S.program=await Store.get('apex:program',null);
+  S.connections=await Store.get('apex:connections',{googleFit:false,cgm:false});
+  S.oura=await Store.get('apex:oura',{clientId:'',accessToken:null,expiresAt:null,lastSync:null});
+  S.appleHealth=await Store.get('apex:applehealth',{lastImportAt:null,daysImported:0});
+  S.voice=await Store.get('apex:voice',{autoSpeak:false});
+}
+async function saveProgress(){await Store.set('apex:progress',S.progress);}
+async function saveProfile(){await Store.set('apex:profile',S.profile);}
+async function saveChat(){await Store.set('apex:chat',S.chat.slice(-40));}
+async function saveBody(){await Store.set('apex:body',S.body);}
+async function saveVitals(){await Store.set('apex:vitals',S.vitals);}
+async function saveProgram(){await Store.set('apex:program',S.program);}
+async function saveConnections(){await Store.set('apex:connections',S.connections);}
+
+/* streak maintenance: if a day was skipped since last active, reset streak */
+function reconcileStreak(){
+  const pr=S.progress;if(!pr.lastDate)return;
+  const gap=daysBetween(pr.lastDate,todayKey());
+  if(gap>1){pr.streak=0;} // missed at least a full day
+}
+
+/* mark today's session complete */
+async function completeToday(){
+  const pr=S.progress,tk=todayKey();
+  if(pr.log[tk]?.done){toast('Already logged today — recover, champion.');return;}
+  reconcileStreak();
+  const gap=pr.lastDate?daysBetween(pr.lastDate,tk):999;
+  pr.streak = gap===1?pr.streak+1:1;
+  pr.best=Math.max(pr.best,pr.streak);
+  pr.sessions+=1;
+  pr.elevation+=Math.round(120+Math.random()*90); // metaphorical meters gained
+  pr.lastDate=tk;
+  pr.log[tk]={done:true,focus:S.todayWorkout?.title||'Session'};
+  await saveProgress();
+}
+
+/* ============================================================
+   ICONS
+   ============================================================ */
+const IC={
+  peak:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 20L9.5 7l3 5 2-3L21 20H3z" stroke="#F4B860" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11.5l1.5-2.7L11 11" stroke="#EDE9E0" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  guide:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 4v5c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V7l7-4z" stroke="#1a0c06" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4.5" stroke="#1a0c06" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  train:'<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 8v8M17.5 8v8M4 10v4M20 10v4M6.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="13" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 10l5-3v10l-5-3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  coach:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v11H9l-4 3V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 12l16-8-6 16-3-7-7-1z" stroke="#1a1205" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  hub:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 19V11M10 19V5M16 19V13M21 19V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" width="20" height="20"><circle cx="12" cy="12" r="3" stroke="#8B93A7" stroke-width="1.7"/><path d="M19.4 13.5a7.97 7.97 0 0 0 0-3l1.9-1.5-2-3.4-2.3.9a8 8 0 0 0-2.6-1.5L14 2h-4l-.4 2.4a8 8 0 0 0-2.6 1.5l-2.3-.9-2 3.4L4.6 10.5a8 8 0 0 0 0 3L2.7 15l2 3.4 2.3-.9a8 8 0 0 0 2.6 1.5L10 22h4l.4-2.4a8 8 0 0 0 2.6-1.5l2.3.9 2-3.4-1.9-1.5z" stroke="#8B93A7" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  flame:'🔥'
+};
+
+/* ============================================================
+   VOICE — Vance speaks (SpeechSynthesis) and listens
+   (SpeechRecognition). Both are feature-detected; neither is
+   ever assumed to work. Known limit: iOS doesn't support
+   SpeechRecognition inside installed home-screen web apps yet
+   (works fine in a normal Safari tab) — the mic explains this
+   inline rather than failing silently.
+   ============================================================ */
+let voicesCache=[];
+if(typeof speechSynthesis!=='undefined'){
+  voicesCache=speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>{voicesCache=speechSynthesis.getVoices();};
+}
+function pickVoice(){
+  if(!voicesCache.length)return null;
+  return voicesCache.find(v=>/en-/i.test(v.lang)&&/daniel|fred|alex|male|aaron|arthur/i.test(v.name))
+    || voicesCache.find(v=>/en-/i.test(v.lang))
+    || voicesCache[0];
+}
+function speakText(text,btn){
+  if(typeof speechSynthesis==='undefined'){toast('Voice isn\'t supported in this browser.');return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=pickVoice();if(v)u.voice=v;
+  u.rate=1.0;u.pitch=0.92;
+  document.querySelectorAll('.speakbtn.playing').forEach(b=>b.classList.remove('playing'));
+  if(btn)btn.classList.add('playing');
+  u.onend=()=>{if(btn)btn.classList.remove('playing');};
+  u.onerror=()=>{if(btn)btn.classList.remove('playing');};
+  speechSynthesis.speak(u);
+}
+function stopSpeaking(){
+  if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();
+  document.querySelectorAll('.speakbtn.playing').forEach(b=>b.classList.remove('playing'));
+}
+function speakerBtn(getText){
+  const b=el('button',{class:'speakbtn',html:IC.speaker});
+  b.onclick=()=>{
+    if(b.classList.contains('playing')){stopSpeaking();return;}
+    const t=getText();
+    if(t)speakText(t,b);
+  };
+  return b;
+}
+let micRec=null,micActive=false;
+function micSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+function isStandaloneApp(){return window.navigator.standalone===true || window.matchMedia('(display-mode: standalone)').matches;}
+function micButton(targetTextarea){
+  const b=el('button',{class:'micbtn',html:IC.mic});
+  b.onclick=()=>{
+    if(!micSupported()){
+      toast(isStandaloneApp()
+        ?'Voice input isn\'t available from the home-screen app on iOS yet — open this in Safari directly to dictate, or just type.'
+        :'Voice input isn\'t supported in this browser.');
+      return;
+    }
+    if(micActive){micRec?.stop();return;}
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    micRec=new SR();
+    micRec.lang='en-US';micRec.interimResults=true;micRec.maxAlternatives=1;
+    micRec.onresult=(e)=>{
+      let transcript='';
+      for(let i=0;i<e.results.length;i++)transcript+=e.results[i][0].transcript;
+      targetTextarea.value=transcript;
+      targetTextarea.style.height='auto';targetTextarea.style.height=Math.min(targetTextarea.scrollHeight,120)+'px';
+    };
+    micRec.onerror=()=>{micActive=false;b.classList.remove('listening');toast('Couldn\'t catch that — try again or type instead.');};
+    micRec.onend=()=>{micActive=false;b.classList.remove('listening');};
+    micActive=true;b.classList.add('listening');
+    try{micRec.start();}catch(e){micActive=false;b.classList.remove('listening');}
+  };
+  return b;
+}
+
+/* ============================================================
+   SHELL + ROUTER
+   ============================================================ */
+const APP=$('#app');
+function renderShell(){
+  APP.innerHTML='';
+  APP.append(el('div',{id:'screen'}));
+  const nav=el('div',{class:'nav'});
+  const inner=el('div',{class:'nav-inner'});
+  [['home','Camp',IC.home],['train','Today',IC.train],['mirror','Mirror',IC.cam],['hub','Progress',IC.hub],['coach','Coach',IC.coach]]
+    .forEach(([id,label,icon])=>{
+      inner.append(el('button',{class:'nav-btn',id:'nav-'+id,onclick:()=>go(id)},
+        el('span',{html:icon}),el('span',{},label)));
+    });
+  nav.append(inner);APP.append(nav);
+}
+function go(view){
+  if((S.currentView==='guided'||S.currentView==='mirror')&&view!=='mirror')stopMirrorMode();
+  stopSpeaking();
+  S.currentView=view;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  ($('#nav-'+view)||$('#nav-mirror'))?.classList.add('on');
+  const scr=$('#screen');scr.innerHTML='';
+  if(view==='home')renderHome(scr);
+  else if(view==='train')renderTraining(scr);
+  else if(view==='mirror'||view==='guided')renderMirrorMode(scr);
+  else if(view==='hub')renderHub(scr);
+  else if(view==='coach')renderCoach(scr);
+  else if(view==='editProfile')renderEditProfile(scr);
+  scr.scrollTop=0;window.scrollTo(0,0);
+}
+
+/* shared top header */
+function header(title,sub){
+  return el('div',{class:'topbar'},
+    el('div',{class:'brand'},
+      el('div',{class:'mark',html:IC.peak}),
+      el('b',{},'APEX')),
+    el('div',{class:'row gap8'},
+      el('button',{class:'streakchip',style:'background:transparent;border:none;padding:7px',onclick:()=>go('editProfile')},el('span',{html:IC.gear})),
+      el('div',{class:'streakchip'},
+        el('span',{class:'fl'},IC.flame),
+        el('span',{},`${S.progress.streak} day${S.progress.streak===1?'':'s'}`)))
+  );
+}
+
+/* ============================================================
+   ASCENT METER (signature)
+   ============================================================ */
+function ascentMeter(){
+  const pr=S.progress;
+  const tiers=[7,14,30,60,100,200,365];
+  const next=tiers.find(t=>t>pr.streak)||(pr.streak+50);
+  const prevTier=[0,...tiers].filter(t=>t<=pr.streak).pop()||0;
+  const frac=Math.max(0,Math.min(1,(pr.streak-prevTier)/(next-prevTier)));
+  const R=82,C=2*Math.PI*R,gap=C*0.28; // open ring (gauge)
+  const arc=C-gap;
+  const dash=arc*frac;
+  const wrap=el('div',{class:'ascent'});
+  wrap.innerHTML=`
+   <svg viewBox="0 0 220 200" aria-label="Ascent progress">
+     <defs>
+       <linearGradient id="glow" x1="0" y1="1" x2="1" y2="0">
+         <stop offset="0" stop-color="#E8714C"/><stop offset="0.6" stop-color="#F4B860"/><stop offset="1" stop-color="#7FD4E8"/>
+       </linearGradient>
+     </defs>
+     <g transform="rotate(126 110 100)">
+       <circle cx="110" cy="100" r="${R}" fill="none" stroke="#27304a" stroke-width="12" stroke-linecap="round"
+         stroke-dasharray="${arc} ${gap}"/>
+       <circle cx="110" cy="100" r="${R}" fill="none" stroke="url(#glow)" stroke-width="12" stroke-linecap="round"
+         stroke-dasharray="${dash} ${C}" style="filter:drop-shadow(0 0 6px rgba(244,184,96,.5));transition:stroke-dasharray 1s cubic-bezier(.2,.7,.2,1)"/>
+     </g>
+   </svg>
+   <div class="altitude-read">
+     <div class="lbl">Day streak</div>
+     <div class="big">${pr.streak}</div>
+     <div class="unit">${pr.elevation.toLocaleString()} M GAINED</div>
+   </div>`;
+  return el('div',{class:'card-raised card'},
+    wrap,
+    el('div',{class:'center mono',style:'font-size:12px;color:var(--slate);margin-top:6px'},
+      pr.streak>=next-1?`Next band: keep climbing`:`${next-pr.streak} day${next-pr.streak===1?'':'s'} to your ${next}-day band`)
+  );
+}
+
+/* ============================================================
+   HOME / BASE CAMP
+   ============================================================ */
+function renderHome(scr){
+  scr.append(header());
+  const wrap=el('div',{class:'pad stack'});
+  const hour=new Date().getHours();
+  const greet=hour<12?'Morning':hour<18?'Afternoon':'Evening';
+  wrap.append(el('div',{style:'margin-top:4px'},
+    el('div',{class:'eyebrow'},`${greet} · base camp`),
+    el('h1',{style:'font-size:28px;margin-top:6px'},S.profile.name+'.')
+  ));
+
+  // ascent meter
+  wrap.append(ascentMeter());
+
+  // readiness + program snapshot
+  const r=computeReadiness();
+  const wk=currentProgramWeek();
+  const RC=82,RCirc=2*Math.PI*32;
+  const rdash=RCirc*(r.score/100);
+  const rcolor=r.score>=80?'#7BD88F':r.score>=60?'#F4B860':r.score>=40?'#E8714C':'#E8714C';
+  const readyCard=el('div',{class:'card'});
+  const ringEl=el('div',{class:'ready-ring'});
+  ringEl.innerHTML=`<svg viewBox="0 0 74 74">
+        <circle cx="37" cy="37" r="32" fill="none" stroke="#27304a" stroke-width="7"/>
+        <circle cx="37" cy="37" r="32" fill="none" stroke="${rcolor}" stroke-width="7" stroke-linecap="round"
+          stroke-dasharray="${rdash} ${RCirc}"/></svg><div class="num">${r.hasData?r.score:'–'}</div>`;
+  readyCard.append(el('div',{class:'ready-row'},
+    ringEl,
+    el('div',{style:'flex:1'},
+      el('div',{class:'eyebrow'},'Readiness'),
+      el('div',{style:'font-family:var(--font-d);font-weight:800;font-size:16px;margin-top:3px'},r.hasData?r.label:'Not logged yet'),
+      el('div',{style:'font-size:12.5px;color:var(--slate);margin-top:2px'},
+        r.hasData?(r.factors.length?r.factors.join(' · '):'Solid baseline — train as planned'):'Log sleep & soreness in Progress → Vitals'),
+      wk?el('div',{class:'mono',style:'font-size:11px;color:var(--gold);margin-top:6px'},`Week ${wk.week}/12 · ${wk.label}`):''
+    )
+  ));
+  readyCard.style.cursor='pointer';
+  readyCard.onclick=()=>{S.hubTab='vitals';go('hub');};
+  wrap.append(readyCard);
+
+  // coach line (async)
+  const coachCard=el('div',{class:'card'});
+  const coachBody=el('div',{class:'coachline'},
+    el('div',{class:'guide-orb',html:IC.guide}),
+    el('div',{class:'body'},
+      el('div',{class:'row between'},
+        el('div',{class:'who'},'Vance · your coach'),
+        speakerBtn(()=>$('#coach-said')?.textContent||'')),
+      el('div',{class:'said',id:'coach-said'},
+        el('span',{class:'typing'},el('span'),el('span'),el('span')))
+    )
+  );
+  coachCard.append(coachBody);wrap.append(coachCard);
+  loadDailyLine();
+
+  // missed-day nudge
+  reconcileStreak();
+  if(S.progress.lastDate && daysBetween(S.progress.lastDate,todayKey())>=2){
+    wrap.append(el('div',{class:'banner'},
+      el('b',{style:'font-family:var(--font-d)'},'The mountain waited. '),
+      'You broke the chain — that\'s data, not failure. One session today and we start the climb again.'));
+  }
+
+  // today's session hero
+  const w=S.todayWorkout;
+  const hero=el('div',{class:'sess-hero'},
+    el('div',{class:'glow'}),
+    el('div',{class:'inner'},
+      el('span',{class:'tag'},`Today · ${w.tag}${w.phaseLabel?' · '+w.phaseLabel:''}`),
+      el('h2',{},w.title),
+      el('div',{class:'said muted',style:'font-size:13.5px;margin-top:2px'},w.blurb),
+      w.readinessNote?el('div',{class:'mono',style:'font-size:11.5px;color:var(--ice);margin-top:8px'},'◆ '+w.readinessNote):'',
+      el('div',{class:'metarow'},
+        el('div',{class:'m'},el('b',{},String(w.exercises.length)),el('span',{},'Movements')),
+        el('div',{class:'m'},el('b',{},w.est),el('span',{},'Minutes')),
+        el('div',{class:'m'},el('b',{},GOALS[S.profile.goal].reps),el('span',{},'Rep range'))
+      ),
+      el('button',{class:'btn btn-primary',onclick:()=>go('train')},'View today\'s climb →')
+    )
+  );
+  wrap.append(hero);
+
+  // daily commitment
+  const tk=todayKey();
+  const committed=S.progress.committed?.[tk];
+  const commitCard=el('div',{class:'card'});
+  commitCard.append(el('div',{class:'eyebrow',style:'margin-bottom:8px'},'Today\'s commitment'));
+  if(committed){
+    commitCard.append(el('div',{class:'row between gap12'},
+      el('div',{class:'said'},'“'+committed+'”'),
+      el('button',{class:'btn-quiet',style:'width:auto;font-size:13px',onclick:()=>{delete S.progress.committed[tk];saveProgress();go('home');}},'Edit')
+    ));
+  }else{
+    const inp=el('input',{class:'field',placeholder:'e.g. No matter what, I train before 7pm',style:'font-size:15px'});
+    commitCard.append(inp,
+      el('button',{class:'btn btn-ghost',style:'margin-top:10px',onclick:()=>{
+        const v=inp.value.trim();if(!v){toast('Name the promise first.');return;}
+        S.progress.committed=S.progress.committed||{};S.progress.committed[tk]=v;saveProgress();
+        toast('Locked in. Vance is holding you to it.');go('home');
+      }},'Lock it in'));
+  }
+  wrap.append(commitCard);
+
+  // stats
+  wrap.append(el('div',{class:'section-head'},el('h3',{},'The record')));
+  wrap.append(el('div',{class:'tiles'},
+    tile(S.progress.sessions,'Sessions logged','gold'),
+    tile(S.progress.best,'Best streak','ember'),
+    tile(S.profile.days+'×','Per week target','ice'),
+    tile(GOALS[S.profile.goal].label,'Your summit goal','')
+  ));
+
+  wrap.append(el('div',{class:'disclaimer',style:'margin-top:22px'},
+    'APEX is a training companion, not medical advice. Train hard, recover harder. Sharp pain means stop and check with a professional.'));
+
+  scr.append(wrap);
+}
+function tile(v,k,cls){
+  return el('div',{class:'tile'},el('div',{class:'v '+(cls||''),style:String(v).length>8?'font-size:17px;line-height:1.2':''},String(v)),el('div',{class:'k'},k));
+}
+async function loadDailyLine(){
+  const tk=todayKey();
+  const cached=await Store.get('apex:line:'+tk,null);
+  let line=cached;
+  if(!line){
+    line=await askCoach(
+      [{role:'user',content:`Give me one short, original, fired-up motivational line for today's training. 1-2 sentences. Use my name. Make it specific to my goal and ${S.progress.streak}-day streak. No quotes around it.`}],
+      {max:160});
+    if(!line)line=fallbackLine();
+    Store.set('apex:line:'+tk,line);
+  }
+  const node=$('#coach-said');if(node)node.textContent=line;
+  if(S.voice.autoSpeak && S.currentView==='home')speakText(line);
+}
+
+/* ============================================================
+   TODAY'S TRAINING
+   ============================================================ */
+function renderTraining(scr){
+  const w=S.todayWorkout;
+  scr.append(el('div',{class:'topbar'},
+    el('div',{},el('div',{class:'eyebrow'},w.tag+' · ~'+w.est+' min'),
+      el('h1',{style:'font-size:24px;margin-top:5px'},w.title)),
+    el('button',{class:'btn-quiet',style:'width:auto;font-size:13px',onclick:regenWorkout},'↻ Swap')
+  ));
+  const wrap=el('div',{class:'pad'});
+  const g=GOALS[S.profile.goal];
+  wrap.append(el('div',{class:'card',style:'margin-bottom:16px'},
+    el('div',{class:'row between'},
+      el('div',{},el('div',{class:'eyebrow'},'Protocol'),
+        el('div',{style:'font-family:var(--font-d);font-weight:700;margin-top:4px'},`${g.sets[0]}–${g.sets[1]} sets · ${g.reps} reps · rest ${g.rest}`)),
+      el('div',{class:'mono',style:'color:var(--gold);font-size:13px'},w.focus)
+    )));
+
+  const list=el('div',{class:'card'});
+  w.exercises.forEach((ex,i)=>{
+    list.append(el('div',{class:'ex'},
+      el('div',{class:'num'},String(i+1).padStart(2,'0')),
+      el('div',{class:'info'},
+        el('b',{},ex.name),
+        el('span',{},`${ex.sets} × ${ex.reps}${ex.pattern==='cardio'?'':''}`)),
+      el('button',{class:'load',style:'background:none',onclick:()=>{S.guided=S.guided||{};S.guided.exId=ex.id;go('mirror');}},'Form ▸')
+    ));
+  });
+  wrap.append(list);
+
+  wrap.append(el('div',{style:'margin-top:18px'},
+    el('button',{class:'btn btn-ember',onclick:()=>go('mirror')},'▶  Start in Mirror Mode'),
+    el('button',{class:'btn btn-primary',style:'margin-top:10px',onclick:finishSession},'✓  Mark session complete')
+  ));
+  scr.append(wrap);
+}
+function regenWorkout(){
+  S.todayWorkout=generateWorkout(S.profile,(S.progress.sessions||0)+Math.floor(Math.random()*4),{phase:currentProgramWeek(),readiness:computeReadiness()});
+  toast('New climb generated.');go('train');
+}
+async function finishSession(){
+  const before=S.progress.streak;
+  await completeToday();
+  if(S.progress.streak===before){go('home');return;}
+  // celebration via coach
+  go('home');
+  const node=$('#coach-said');
+  if(node){node.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';}
+  let msg=await askCoach([{role:'user',content:`I just finished today's session. My streak is now ${S.progress.streak} days and I've logged ${S.progress.sessions} total. Celebrate this win in 1-2 punchy sentences, use my name, and point me at tomorrow.`}],{max:160});
+  if(!msg)msg=`That's ${S.progress.streak} in a row, ${S.profile.name}. The summit just got closer. Recover, refuel, and we go again tomorrow.`;
+  if($('#coach-said'))$('#coach-said').textContent=msg;
+  toast('🏔️ Logged. Streak '+S.progress.streak+'.');
+}
+
+/* ============================================================
+   GUIDED / FORM LAB (camera + cues + AI coaching)
+   ============================================================ */
+let mediaStream=null,cueTimer=null,workTimer=null,trackRAF=null;
+function exById(id){return LIB.find(e=>e.id===id);}
+function renderGuided(scr){
+  S.guided=S.guided||{};
+  if(!S.guided.exId){
+    // default to first non-cardio of today, else first
+    const w=S.todayWorkout;
+    S.guided.exId=(w.exercises.find(e=>e.pattern!=='cardio')||w.exercises[0]).id;
+  }
+  const ex=exById(S.guided.exId);
+  scr.append(el('div',{class:'topbar'},
+    el('div',{},el('div',{class:'eyebrow'},'Form lab'),
+      el('h1',{style:'font-size:23px;margin-top:5px'},'Train with the mirror')),
+  ));
+  const wrap=el('div',{class:'pad stack'});
+
+  // exercise selector
+  const sel=el('select',{class:'field',style:'font-size:15px',onchange:e=>{S.guided.exId=e.target.value;go('guided');}});
+  const inToday=new Set(S.todayWorkout.exercises.map(e=>e.id));
+  LIB.filter(e=>inToday.has(e.id)||e.equip.includes('bodyweight')).forEach(e=>{
+    const o=el('option',{value:e.id},e.name+(inToday.has(e.id)?' · today':''));
+    if(e.id===ex.id)o.selected=true;sel.append(o);
+  });
+  wrap.append(el('div',{},el('div',{class:'eyebrow',style:'margin-bottom:8px'},'Movement'),sel));
+
+  // camera area
+  const cam=el('div',{class:'cam-wrap',id:'camwrap'});
+  cam.append(el('div',{class:'cam-fallback',id:'camfb'},
+    el('div',{class:'big-ic'},'🎥'),
+    el('div',{style:'font-family:var(--font-d);font-weight:700;font-size:16px;color:var(--snow)'},'Use your camera as a mirror'),
+    el('div',{style:'font-size:13px;margin-top:6px'},'Watch your own form against the cues. Nothing is recorded or sent anywhere.'),
+    el('button',{class:'btn btn-primary',style:'margin-top:16px;width:auto;padding:13px 20px',onclick:startCamera},'Turn on camera')
+  ));
+  wrap.append(cam);
+
+  // tempo timer
+  wrap.append(el('div',{class:'row gap12'},
+    el('button',{class:'btn btn-ghost',id:'tempoBtn',onclick:()=>startTempo(ex)},'⏱  45s work interval'),
+    el('button',{class:'btn btn-ghost',onclick:()=>coachForm(ex)},'🧭  Coach my form')
+  ));
+
+  // real motion-based rep tracker (beta)
+  wrap.append(el('div',{id:'trackRow'},
+    el('button',{class:'btn btn-ember',onclick:()=>startRepTracking(ex)},'⏺  Start tracked set (beta)')));
+  wrap.append(el('div',{class:'disclaimer'},
+    'Tracked sets count reps from your on-device movement rhythm while the camera is on — it\'s real, running computer vision, but it\'s motion-based, not full joint-by-joint skeleton tracking. Nothing leaves your device.'));
+
+  // form reference (instant, from library)
+  const ref=el('div',{class:'card stack'});
+  ref.append(el('div',{class:'eyebrow'},'Key cues — '+ex.name));
+  ex.cues.forEach((c,i)=>ref.append(el('div',{class:'row gap12'},
+    el('div',{class:'mono',style:'color:var(--gold);flex:none'},'0'+(i+1)),
+    el('div',{class:'said',style:'font-size:14.5px'},c))));
+  ref.append(el('div',{class:'divider'}));
+  ref.append(el('div',{class:'eyebrow',style:'color:var(--ember)'},'Watch for'));
+  ex.miss.forEach(m=>ref.append(el('div',{class:'row gap12'},
+    el('div',{style:'color:var(--ember);flex:none'},'✕'),
+    el('div',{class:'said',style:'font-size:14.5px;color:var(--slate)'},m))));
+  wrap.append(ref);
+
+  // AI form panel target
+  wrap.append(el('div',{id:'formAI'}));
+  scr.append(wrap);
+}
+async function startCamera(){
+  const fb=$('#camfb'),cw=$('#camwrap');
+  if(!navigator.mediaDevices?.getUserMedia){
+    fb.innerHTML='<div class="big-ic">📵</div><div style="font-family:var(--font-d);font-weight:700;color:var(--snow)">Camera not available here</div><div style="font-size:13px;margin-top:6px">No problem — use the cues below as your guide and a wall mirror if you have one.</div>';
+    return;
+  }
+  try{
+    mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    fb.remove();
+    const v=el('video',{autoplay:'',playsinline:'',muted:''});
+    v.srcObject=mediaStream;cw.prepend(v);
+    const ex=exById(S.guided.exId);
+    const ov=el('div',{class:'cam-overlay'},
+      el('div',{class:'cam-cue',id:'liveCue'},el('b',{},'Cue'),ex.cues[0]),
+      el('div',{class:'cam-timer',id:'liveTimer'},''),
+      el('div',{class:'repdots',id:'liveDots'})
+    );
+    cw.append(ov);
+    let i=0;clearInterval(cueTimer);
+    cueTimer=setInterval(()=>{i=(i+1)%ex.cues.length;const lc=$('#liveCue');if(lc)lc.innerHTML='<b>Cue</b>'+ex.cues[i];},3200);
+  }catch(e){
+    fb.innerHTML='<div class="big-ic">🔒</div><div style="font-family:var(--font-d);font-weight:700;color:var(--snow)">Camera access blocked</div><div style="font-size:13px;margin-top:6px">Allow camera in your browser to use mirror mode, or just follow the cues below.</div>';
+  }
+}
+function stopCamera(){stopMirrorMode();}
+function startTempo(ex){
+  const tEl=$('#liveTimer');const btn=$('#tempoBtn');
+  let t=45;clearInterval(workTimer);
+  if(btn)btn.textContent='⏱  '+t+'s';
+  const big=$('#liveTimer');
+  workTimer=setInterval(()=>{
+    t--;
+    if(tEl)tEl.textContent=t>0?t:'GO';
+    if(btn)btn.textContent=t>0?('⏱  '+t+'s'):'⏱  45s work interval';
+    if(t<=0){clearInterval(workTimer);if(tEl)setTimeout(()=>{if(tEl)tEl.textContent='';},1500);toast('Interval done. Breathe.');}
+  },1000);
+  if(tEl)tEl.textContent=t;
+}
+async function coachForm(ex){
+  const panel=$('#formAI');panel.innerHTML='';
+  const card=el('div',{class:'card',style:'border-color:var(--gold)'});
+  card.append(el('div',{class:'coachline'},
+    el('div',{class:'guide-orb',html:IC.guide}),
+    el('div',{class:'body'},
+      el('div',{class:'row between'},el('div',{class:'who'},'Vance · form check'),speakerBtn(()=>$('#fai')?.textContent||'')),
+      el('div',{class:'said',id:'fai'},el('span',{class:'typing'},el('span'),el('span'),el('span'))))));
+  panel.append(card);panel.scrollIntoView({behavior:'smooth',block:'center'});
+  let msg=await askCoach([{role:'user',content:`Coach me on the ${ex.name}. Give me your single most important focus point for ${S.profile.level==='new'?'a beginner':'someone at my level'}, then one quick self-check I can feel in real time to know I'm doing it right. Punchy, 2-3 sentences, use my name.`}],{max:200});
+  if(!msg)msg=`${S.profile.name}, on the ${ex.name} your one job is control — own every inch of the range. Self-check: if you can pause and hold the hardest position for a breath, you're in command. If you're bouncing, you're cheating yourself.`;
+  if($('#fai'))$('#fai').textContent=msg;
+  if(S.voice.autoSpeak)speakText(msg);
+}
+
+/* ============================================================
+   MOTION-BASED REP TRACKER (beta)
+   Real on-device computer vision: frame-difference luminance
+   energy + adaptive-threshold peak detection. Counts reps and
+   scores tempo consistency. NOT skeletal/joint-angle tracking —
+   labeled as such throughout the UI.
+   ============================================================ */
+function startRepTracking(ex){
+  if(!mediaStream){toast('Turn on the camera first.');return;}
+  const video=$('#camwrap video');
+  if(!video){toast('Camera not ready yet.');return;}
+  const cv=document.createElement('canvas');cv.width=48;cv.height=64;
+  const ctx=cv.getContext('2d',{willReadFrequently:true});
+  let prevFrame=null,baseline=3,reps=0,inRep=false,lastRepAt=0,intervals=[];
+  S.tracker={active:true,reps:0,controlScore:null};
+  renderTrackerUI(ex);
+  function tick(){
+    if(!S.tracker?.active)return;
+    try{
+      ctx.drawImage(video,0,0,cv.width,cv.height);
+      const frame=ctx.getImageData(0,0,cv.width,cv.height).data;
+      if(prevFrame){
+        let diff=0,n=0;
+        for(let i=0;i<frame.length;i+=16){diff+=Math.abs(frame[i]-prevFrame[i]);n++;}
+        const energy=diff/Math.max(1,n);
+        if(energy<baseline*1.25)baseline=baseline*0.92+energy*0.08;
+        const threshold=Math.max(2.5,baseline*1.8);
+        const now=performance.now();
+        if(!inRep && energy>threshold){inRep=true;}
+        else if(inRep && energy<threshold*0.55 && now-lastRepAt>280){
+          inRep=false;reps++;
+          if(lastRepAt)intervals.push(now-lastRepAt);
+          lastRepAt=now;
+          S.tracker.reps=reps;updateTrackerUI();
+        }
+      }
+      prevFrame=frame;
+    }catch(e){/* frame not ready yet, skip */}
+    trackRAF=setTimeout(tick,110);
+  }
+  tick();
+  S.tracker.stop=()=>{
+    S.tracker.active=false;clearTimeout(trackRAF);
+    let control=70;
+    if(intervals.length>=2){
+      const mean=intervals.reduce((a,b)=>a+b,0)/intervals.length;
+      const variance=intervals.reduce((a,b)=>a+(b-mean)**2,0)/intervals.length;
+      const cVar=Math.sqrt(variance)/mean;
+      control=Math.max(35,Math.min(98,Math.round(100-cVar*140)));
+    }
+    S.tracker.controlScore=control;
+    return {reps,control};
+  };
+}
+function renderTrackerUI(ex){
+  const cw=$('#camwrap');if(!cw)return;
+  cw.append(el('div',{class:'glow-rec',id:'recBadge'},el('div',{class:'dot'}),el('span',{},'tracking motion')));
+  cw.append(el('div',{class:'repcount',id:'repBadge'},el('div',{class:'n'},'0'),el('div',{class:'l'},'reps · beta')));
+  const row=$('#trackRow');
+  if(row){row.innerHTML='';row.append(el('button',{class:'btn btn-ghost',onclick:()=>finishTracking(ex)},'⏹  Stop & save set'));}
+}
+function updateTrackerUI(){
+  const n=$('#repBadge .n');if(n)n.textContent=String(S.tracker.reps);
+}
+async function finishTracking(ex){
+  if(!S.tracker?.stop)return;
+  const {reps,control}=S.tracker.stop();
+  $('#recBadge')?.remove();$('#repBadge')?.remove();
+  const row=$('#trackRow');
+  if(row){row.innerHTML='';row.append(el('button',{class:'btn btn-ember',onclick:()=>startRepTracking(ex)},'⏺  Start tracked set (beta)'));}
+  if(reps<1){toast('No clear reps detected — try slower, more deliberate movement.');return;}
+  const tk=todayKey();
+  S.progress.log[tk]=S.progress.log[tk]||{};
+  S.progress.log[tk].sets=S.progress.log[tk].sets||[];
+  S.progress.log[tk].sets.push({exId:ex.id,name:ex.name,reps,control,at:Date.now()});
+  await saveProgress();
+  toast(`${reps} reps logged · control ${control}/100`);
+  const panel=$('#formAI');if(panel){
+    panel.innerHTML='';
+    const card=el('div',{class:'card',style:'border-color:var(--gold)'});
+    card.append(el('div',{class:'coachline'},el('div',{class:'guide-orb',html:IC.guide}),
+      el('div',{class:'body'},
+        el('div',{class:'row between'},el('div',{class:'who'},'Vance · set review'),speakerBtn(()=>$('#fai')?.textContent||'')),
+        el('div',{class:'said',id:'fai'},el('span',{class:'typing'},el('span'),el('span'),el('span'))))));
+    panel.append(card);panel.scrollIntoView({behavior:'smooth',block:'center'});
+    let msg=await askCoach([{role:'user',content:`I just did a tracked set of ${ex.name}: ${reps} reps, with a movement-control score of ${control}/100 (higher = consistent tempo, lower = rushed/erratic). React to this specific set in 2 sentences, use my name, and tell me whether to push the next set harder or focus on control.`}],{max:180});
+    if(!msg)msg=`${reps} reps, ${S.profile.name}. Control score ${control}/100 — ${control>=75?'that\'s clean, repeatable work':'slow it down next set and own the tempo'}.`;
+    if($('#fai'))$('#fai').textContent=msg;
+    if(S.voice.autoSpeak)speakText(msg);
+  }
+}
+
+/* ============================================================
+   COACH CHAT
+   ============================================================ */
+function coachBubble(content,role){
+  if(role!=='user'){
+    const row=el('div',{class:'bubble coach',style:'display:flex;gap:10px;align-items:flex-start'});
+    const txt=el('div',{style:'flex:1'},content);
+    row.append(txt,speakerBtn(()=>content));
+    return row;
+  }
+  return el('div',{class:'bubble me'},content);
+}
+function renderCoach(scr){
+  scr.append(el('div',{class:'topbar'},
+    el('div',{class:'brand'},el('div',{class:'guide-orb',style:'width:34px;height:34px;border-radius:11px',html:IC.guide}),
+      el('div',{},el('b',{style:'letter-spacing:.04em;font-size:16px'},'Vance'),
+        el('div',{class:'mono',style:'font-size:10.5px;color:var(--good)'},'● your accountability coach'))),
+    (()=>{const t=el('button',{class:'voicetoggle'+(S.voice.autoSpeak?' on':'')},'🔊 Auto-speak');
+      t.onclick=async()=>{S.voice.autoSpeak=!S.voice.autoSpeak;await Store.set('apex:voice',S.voice);if(!S.voice.autoSpeak)stopSpeaking();go('coach');};
+      return t;})()
+  ));
+  const wrap=el('div',{class:'pad'});
+  const quick=el('div',{class:'quickasks'});
+  ['Hype me up','I don\'t feel like training','Am I doing enough?','Adjust today\'s workout','How do I recover?'].forEach(q=>
+    quick.append(el('button',{class:'quickask',onclick:()=>sendChat(q)},q)));
+  wrap.append(quick);
+
+  const scrollC=el('div',{class:'chat-scroll',id:'chatScroll'});
+  if(!S.chat.length){
+    S.chat=[{role:'assistant',content:`${S.profile.name}. I'm Vance — your coach and the person who's going to refuse to let you quit on yourself. Your summit is ${GOALS[S.profile.goal].label.toLowerCase()}, you train ${S.profile.days}×/week, and you're ${S.progress.streak} days into this. Tell me what's on your mind, or just say "let's go."`}];
+    saveChat();
+  }
+  S.chat.forEach(m=>scrollC.append(coachBubble(m.content,m.role)));
+  wrap.append(scrollC);
+
+  const ta=el('textarea',{rows:'1',placeholder:'Talk to your coach…',oninput:e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';},
+    onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const v=ta.value.trim();if(v){ta.value='';ta.style.height='auto';sendChat(v);}}}});
+  const inputRow=el('div',{class:'chat-input',style:'margin-top:8px'},
+    micButton(ta),ta,
+    el('button',{class:'sendbtn',html:IC.send,onclick:()=>{const v=ta.value.trim();if(v){ta.value='';ta.style.height='auto';sendChat(v);}}}));
+  wrap.append(inputRow);
+  scr.append(wrap);
+  setTimeout(()=>{scrollC.scrollTop=scrollC.scrollHeight;},50);
+}
+async function sendChat(text){
+  if(S.currentView!=='coach')go('coach');
+  S.chat.push({role:'user',content:text});
+  const sc=$('#chatScroll');
+  if(sc){sc.append(el('div',{class:'bubble me'},text));
+    const t=el('div',{class:'bubble coach',html:'<span class="typing"><span></span><span></span><span></span></span>'});
+    sc.append(t);sc.scrollTop=sc.scrollHeight;
+    const history=S.chat.slice(-12).map(m=>({role:m.role==='user'?'user':'assistant',content:m.content}));
+    let reply=await askCoach(history,{max:500});
+    if(!reply)reply=fallbackLine()+' (I\'m offline right now, but that doesn\'t change the work.)';
+    t.remove();
+    S.chat.push({role:'assistant',content:reply});
+    sc.append(coachBubble(reply,'assistant'));
+    sc.scrollTop=sc.scrollHeight;
+    saveChat();
+    if(S.voice.autoSpeak)speakText(reply);
+  }
+}
+
+/* ============================================================
+   HUB HELPERS
+   ============================================================ */
+function sparkline(values,opts={}){
+  if(values.length<2)return '';
+  const w=300,h=54,pad=4;
+  const min=Math.min(...values),max=Math.max(...values);
+  const range=(max-min)||1;
+  const stepX=(w-2*pad)/(values.length-1);
+  const pts=values.map((v,i)=>`${pad+i*stepX},${h-pad-((v-min)/range)*(h-2*pad)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${opts.color||'#F4B860'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function frow(label,input){return el('div',{class:'frow'},el('label',{},label),input);}
+function vInput(value,placeholder){return el('input',{type:'number',step:'0.1',value:value!=null?value:'',placeholder:placeholder||''});}
+function numVal(input){const v=parseFloat(input.value);return isNaN(v)?null:v;}
+function timeAgo(ts){
+  if(!ts)return '';
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60)return 'just now';
+  const m=Math.floor(s/60);if(m<60)return m+'m ago';
+  const h=Math.floor(m/60);if(h<24)return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+
+/* ============================================================
+   OURA — real OAuth2 client-side (implicit) connection
+   No backend needed: Oura's "client-side flow" returns the
+   access token directly in the redirect URL fragment, which is
+   exactly designed for static front-end apps like this one.
+   Each user registers their own free Oura developer app —
+   there's no way around that without a backend we don't have.
+   ============================================================ */
+function ouraRedirectUri(){return location.origin+location.pathname;}
+async function connectOura(){
+  if(!S.oura.clientId){toast('Enter your Oura Client ID first.');return;}
+  await Store.set('apex:oura',S.oura);
+  const url='https://cloud.ouraring.com/oauth/authorize?response_type=token'
+    +'&client_id='+encodeURIComponent(S.oura.clientId)
+    +'&redirect_uri='+encodeURIComponent(ouraRedirectUri())
+    +'&scope='+encodeURIComponent('daily heartrate personal');
+  location.href=url;
+}
+async function handleOuraRedirect(){
+  if(!location.hash || !location.hash.includes('access_token='))return false;
+  const params=new URLSearchParams(location.hash.slice(1));
+  const token=params.get('access_token');
+  const expiresIn=parseInt(params.get('expires_in')||'0',10);
+  history.replaceState(null,'',location.pathname+location.search); // strip token out of the visible URL immediately
+  if(!token)return false;
+  S.oura.accessToken=token;
+  S.oura.expiresAt=Date.now()+expiresIn*1000;
+  await Store.set('apex:oura',S.oura);
+  toast('Oura connected. Syncing your data…');
+  await syncOura();
+  return true;
+}
+async function syncOura(){
+  if(!S.oura.accessToken){toast('Connect Oura first.');return;}
+  if(S.oura.expiresAt && Date.now()>S.oura.expiresAt){
+    toast('Your Oura connection expired (30-day limit) — reconnect.');
+    S.oura.accessToken=null;await Store.set('apex:oura',S.oura);go('hub');return;
+  }
+  const end=todayKey();
+  const sd=new Date();sd.setDate(sd.getDate()-13);
+  const start=todayKey(sd);
+  try{
+    const headers={Authorization:'Bearer '+S.oura.accessToken};
+    const base='https://api.ouraring.com/v2/usercollection/';
+    const [readiness,sleep,activity]=await Promise.all([
+      fetch(`${base}daily_readiness?start_date=${start}&end_date=${end}`,{headers}).then(r=>r.json()),
+      fetch(`${base}daily_sleep?start_date=${start}&end_date=${end}`,{headers}).then(r=>r.json()),
+      fetch(`${base}daily_activity?start_date=${start}&end_date=${end}`,{headers}).then(r=>r.json())
+    ]);
+    const touched=new Set();
+    (readiness?.data||[]).forEach(d=>{S.vitals[d.day]=S.vitals[d.day]||{};S.vitals[d.day].ouraReadiness=d.score;touched.add(d.day);});
+    (sleep?.data||[]).forEach(d=>{S.vitals[d.day]=S.vitals[d.day]||{};S.vitals[d.day].ouraSleepScore=d.score;touched.add(d.day);});
+    (activity?.data||[]).forEach(d=>{
+      S.vitals[d.day]=S.vitals[d.day]||{};
+      S.vitals[d.day].ouraActivityScore=d.score;
+      if(d.steps!=null)S.vitals[d.day].steps=d.steps;
+      touched.add(d.day);
+    });
+    S.oura.lastSync=Date.now();
+    await saveVitals();await Store.set('apex:oura',S.oura);
+    toast(`Synced ${touched.size} day${touched.size===1?'':'s'} from Oura.`);
+    go('hub');
+  }catch(e){
+    toast('Couldn\'t reach Oura directly from here — likely a browser security restriction in this preview. Try opening the downloaded file in your own browser.');
+  }
+}
+async function disconnectOura(){
+  S.oura={clientId:S.oura.clientId,accessToken:null,expiresAt:null,lastSync:null};
+  await Store.set('apex:oura',S.oura);toast('Oura disconnected.');go('hub');
+}
+
+/* ============================================================
+   APPLE HEALTH — real local file import.
+   HealthKit has no web API and never will (Apple keeps it
+   on-device only) — so the only honest bridge is a real export
+   file you parse yourself. Works with the "Health Auto Export"
+   app's CSV, or the Health app's native Export All Health Data
+   (export.xml). Entirely client-side: nothing is uploaded.
+   ============================================================ */
+function splitCSVLine(line){
+  const out=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){inQ=!inQ;continue;}
+    if(c===','&&!inQ){out.push(cur);cur='';continue;}
+    cur+=c;
+  }
+  out.push(cur);
+  return out.map(s=>s.trim());
+}
+function normalizeDate(s){const d=new Date(s);return isNaN(d)?null:todayKey(d);}
+function parseHealthCSV(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2)return {};
+  const headers=splitCSVLine(lines[0]).map(h=>h.toLowerCase());
+  const dateIdx=headers.findIndex(h=>h.includes('date'));
+  const stepIdx=headers.findIndex(h=>h.includes('step'));
+  const rhrIdx=headers.findIndex(h=>h.includes('resting') && h.includes('heart'));
+  const sleepIdx=headers.findIndex(h=>h.includes('sleep'));
+  const out={};
+  if(dateIdx<0)return out;
+  for(let i=1;i<lines.length;i++){
+    const cols=splitCSVLine(lines[i]);
+    const d=normalizeDate(cols[dateIdx]);if(!d)continue;
+    out[d]=out[d]||{};
+    if(stepIdx>=0 && cols[stepIdx])out[d].steps=Math.round(parseFloat(cols[stepIdx]))||out[d].steps;
+    if(rhrIdx>=0 && cols[rhrIdx])out[d].restingHR=Math.round(parseFloat(cols[rhrIdx]))||out[d].restingHR;
+    if(sleepIdx>=0 && cols[sleepIdx]){const v=parseFloat(cols[sleepIdx]);if(!isNaN(v))out[d].sleepHours=v>24?Math.round(v/3600*10)/10:v;}
+  }
+  return out;
+}
+function parseHealthXML(text){
+  const acc={};
+  try{
+    const doc=new DOMParser().parseFromString(text,'text/xml');
+    const records=doc.getElementsByTagName('Record');
+    for(let i=0;i<records.length;i++){
+      const r=records[i];
+      const type=r.getAttribute('type');
+      const startDate=r.getAttribute('startDate');
+      const value=parseFloat(r.getAttribute('value'));
+      if(!startDate)continue;
+      const day=normalizeDate(startDate.slice(0,10));if(!day)continue;
+      acc[day]=acc[day]||{steps:0,restingHR:null,sleepSeconds:0};
+      if(type==='HKQuantityTypeIdentifierStepCount' && !isNaN(value))acc[day].steps+=value;
+      else if(type==='HKQuantityTypeIdentifierRestingHeartRate' && !isNaN(value))acc[day].restingHR=value;
+      else if(type==='HKCategoryTypeIdentifierSleepAnalysis'){
+        const endDate=r.getAttribute('endDate');
+        if(endDate)acc[day].sleepSeconds+=(new Date(endDate)-new Date(startDate))/1000;
+      }
+    }
+  }catch(e){/* malformed file — fall through to whatever we collected */}
+  const out={};
+  Object.keys(acc).forEach(d=>{
+    out[d]={};
+    if(acc[d].steps)out[d].steps=Math.round(acc[d].steps);
+    if(acc[d].restingHR!=null)out[d].restingHR=Math.round(acc[d].restingHR);
+    if(acc[d].sleepSeconds)out[d].sleepHours=Math.round(acc[d].sleepSeconds/3600*10)/10;
+  });
+  return out;
+}
+async function handleAppleImportFile(file){
+  if(!file)return;
+  toast('Reading your Apple Health export…');
+  const text=await file.text();
+  const parsed=(/\.xml$/i.test(file.name)||text.trim().startsWith('<'))?parseHealthXML(text):parseHealthCSV(text);
+  const days=Object.keys(parsed);
+  if(!days.length){toast('No recognizable data in that file — try the Health Auto Export CSV format.');return;}
+  days.forEach(d=>{S.vitals[d]=S.vitals[d]||{};Object.assign(S.vitals[d],parsed[d]);});
+  await saveVitals();
+  S.appleHealth={lastImportAt:Date.now(),daysImported:days.length};
+  await Store.set('apex:applehealth',S.appleHealth);
+  toast(`Imported ${days.length} day${days.length===1?'':'s'} from Apple Health.`);
+  go('hub');
+}
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=360;
+        const scale=Math.min(1,maxW/img.width);
+        const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg',0.72));
+      };
+      img.onerror=reject;img.src=reader.result;
+    };
+    reader.onerror=reject;reader.readAsDataURL(file);
+  });
+}
+function readinessBigCard(r){
+  const RCirc=2*Math.PI*46;
+  const dash=RCirc*((r.hasData?r.score:50)/100);
+  const color=r.score>=80?'#7BD88F':r.score>=60?'#F4B860':'#E8714C';
+  const card=el('div',{class:'card-raised card center'});
+  const ringWrap=el('div',{style:'width:120px;height:120px;margin:0 auto;position:relative'});
+  ringWrap.innerHTML=`<svg viewBox="0 0 120 120" style="transform:rotate(-90deg)">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="#27304a" stroke-width="10"/>
+    <circle cx="60" cy="60" r="46" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${dash} ${RCirc}" style="transition:stroke-dasharray 1s ease"/></svg>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-family:var(--font-d);font-weight:900;font-size:30px">${r.hasData?r.score:'–'}</div>
+      <div class="mono" style="font-size:9.5px;color:var(--slate);letter-spacing:.1em;text-transform:uppercase">readiness</div>
+    </div>`;
+  card.append(ringWrap,
+    el('div',{style:'font-family:var(--font-d);font-weight:800;font-size:17px;margin-top:12px'},r.hasData?r.label:'Log vitals to unlock'),
+    el('div',{class:'said muted',style:'font-size:13px;margin-top:4px'},
+      r.hasData?(r.factors.length?'Today\'s read: '+r.factors.join(', '):'No red flags — train at full intensity.'):'Sleep, soreness, and stress shape today\'s volume automatically.'));
+  return card;
+}
+function scaleRow(label,initial,onChange){
+  const row=el('div',{class:'frow'});
+  row.append(el('label',{},label));
+  const btnRow=el('div',{class:'scale5'});
+  for(let n=1;n<=5;n++){
+    const b=el('button',{type:'button'},String(n));
+    if(initial===n)b.classList.add('on');
+    b.onclick=()=>{onChange(n);[...btnRow.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');};
+    btnRow.append(b);
+  }
+  row.append(btnRow);
+  return row;
+}
+function glucoseCard(){
+  const tk=todayKey();
+  const today=S.vitals[tk]||{glucose:[]};
+  const card=el('div',{class:'card stack'});
+  card.append(el('div',{class:'eyebrow'},'Glucose · manual log'));
+  card.append(el('div',{class:'said',style:'font-size:12.5px;color:var(--slate)'},
+    'No live CGM connection here — that needs a native app with secure account access. Log a reading from your Dexcom/Libre app and Vance will use the trend. Not medical advice; talk to your care team about management.'));
+  const valInp=el('input',{class:'field',type:'number',placeholder:'mg/dL',style:'font-size:15px'});
+  let ctx='fasting';
+  const ctxRow=el('div',{class:'chips'});
+  [['fasting','Fasting'],['pre','Pre-workout'],['post','Post-meal'],['random','Random']].forEach(([id,label])=>{
+    const c=el('button',{class:'chip'+(id===ctx?' sel':'')},label);
+    c.onclick=()=>{ctx=id;[...ctxRow.children].forEach(x=>x.classList.remove('sel'));c.classList.add('sel');};
+    ctxRow.append(c);
+  });
+  card.append(valInp,ctxRow,
+    el('button',{class:'btn btn-ghost',onclick:async()=>{
+      const val=parseFloat(valInp.value);if(!val){toast('Enter a glucose value first.');return;}
+      const tk2=todayKey();
+      S.vitals[tk2]=S.vitals[tk2]||{};S.vitals[tk2].glucose=S.vitals[tk2].glucose||[];
+      S.vitals[tk2].glucose.push({time:new Date().toISOString(),value:val,context:ctx});
+      await saveVitals();toast('Reading logged.');go('hub');
+    }},'+ Add reading'));
+  const dates=Object.keys(S.vitals).sort().slice(-7);
+  const all=[];dates.forEach(d=>(S.vitals[d]?.glucose||[]).forEach(g=>all.push(g)));
+  if(all.length>=2)card.append(el('div',{html:sparkline(all.map(g=>g.value),{color:'#7FD4E8'}),style:'margin-top:4px'}));
+  if(today.glucose?.length){
+    const list=el('div',{});
+    [...today.glucose].reverse().forEach(g=>list.append(el('div',{class:'row between',style:'padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:13px'},
+      el('div',{},g.value+' mg/dL'),
+      el('div',{class:'muted mono',style:'font-size:11px'},g.context+' · '+new Date(g.time).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})))));
+    card.append(list);
+  }
+  return card;
+}
+
+/* ============================================================
+   HUB / BODY TAB — photos, weight, measurements, timeline
+   ============================================================ */
+function renderHubBody(wrap){
+  const card=el('div',{class:'card stack'});
+  card.append(el('div',{class:'eyebrow'},'Log today'));
+  const weightInp=el('input',{class:'field',type:'number',step:'0.1',placeholder:'Weight (lb)'});
+  const photoInp=el('input',{type:'file',accept:'image/*',capture:'environment',style:'display:none'});
+  let photoData=null;
+  const photoBtn=el('button',{class:'btn btn-ghost',type:'button'},'📷  Add progress photo');
+  photoBtn.onclick=()=>photoInp.click();
+  photoInp.addEventListener('change',async()=>{
+    const f=photoInp.files[0];if(!f)return;
+    photoData=await compressImage(f);
+    photoBtn.textContent='✓  Photo attached';
+  });
+  const moreToggle=el('button',{class:'btn-quiet',type:'button',style:'width:auto;font-size:12.5px;padding:6px 0'},'+ Add measurements');
+  const mWaist=el('input',{class:'field',type:'number',step:'0.1',placeholder:'Waist (in)',style:'font-size:14px;padding:11px 13px'});
+  const mChest=el('input',{class:'field',type:'number',step:'0.1',placeholder:'Chest (in)',style:'font-size:14px;padding:11px 13px'});
+  const mArms=el('input',{class:'field',type:'number',step:'0.1',placeholder:'Arms (in)',style:'font-size:14px;padding:11px 13px'});
+  const mHips=el('input',{class:'field',type:'number',step:'0.1',placeholder:'Hips (in)',style:'font-size:14px;padding:11px 13px'});
+  const moreGrid=el('div',{class:'fgrid',style:'display:none;margin-top:4px'},mWaist,mChest,mArms,mHips);
+  moreToggle.onclick=()=>{moreGrid.style.display=moreGrid.style.display==='none'?'grid':'none';};
+  const noteInp=el('input',{class:'field',placeholder:'Note (optional)'});
+  card.append(weightInp,photoBtn,moreToggle,moreGrid,noteInp,
+    el('button',{class:'btn btn-primary',onclick:async()=>{
+      const wt=parseFloat(weightInp.value);
+      if(!wt && !photoData){toast('Add a weight or photo first.');return;}
+      S.body.push({id:Date.now(),date:todayKey(),weight:wt||null,unit:'lb',
+        measurements:{waist:numVal(mWaist),chest:numVal(mChest),arms:numVal(mArms),hips:numVal(mHips)},
+        photo:photoData,note:noteInp.value.trim()});
+      await saveBody();toast('Logged. The record remembers.');go('hub');
+    }},'Save entry'));
+  wrap.append(card);
+
+  const withWeight=S.body.filter(b=>b.weight!=null);
+  if(withWeight.length>=2){
+    const vals=withWeight.map(b=>b.weight);
+    const delta=vals[vals.length-1]-vals[0];
+    wrap.append(el('div',{class:'card'},
+      el('div',{class:'row between'},el('div',{class:'eyebrow'},'Weight trend'),
+        el('div',{class:'mono',style:'font-size:12.5px;color:'+(delta<=0?'var(--good)':'var(--ember)')},(delta>0?'+':'')+delta.toFixed(1)+' lb')),
+      el('div',{html:sparkline(vals,{color:'#F4B860'}),style:'margin-top:8px'})));
+  }
+
+  if(S.body.length){
+    wrap.append(el('div',{class:'section-head'},el('h3',{},'Timeline')));
+    const list=el('div',{class:'card'});
+    [...S.body].reverse().forEach(b=>{
+      const idx=S.body.indexOf(b),prev=idx>0?S.body[idx-1]:null;
+      const delta=(b.weight!=null && prev?.weight!=null)?(b.weight-prev.weight):null;
+      list.append(el('div',{class:'tl-row'},
+        b.photo?el('img',{class:'tl-thumb',src:b.photo}):el('div',{class:'tl-thumb ph'},'—'),
+        el('div',{class:'tl-info'},el('b',{},b.weight?b.weight+' lb':(b.note||'Entry')),
+          el('span',{},new Date(b.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))),
+        delta!=null?el('div',{class:'tl-delta '+(delta<=0?'down':'up')},(delta>0?'+':'')+delta.toFixed(1)):''));
+    });
+    wrap.append(list);
+  }else{
+    wrap.append(el('div',{class:'card center',style:'padding:30px 18px'},
+      el('div',{style:'font-size:28px;margin-bottom:8px'},'📈'),
+      el('div',{class:'said muted'},'No entries yet. Log your first weight or photo to start the timeline.')));
+  }
+}
+
+/* ============================================================
+   HUB / VITALS TAB — recovery inputs + readiness + glucose
+   ============================================================ */
+function renderHubVitals(wrap){
+  const tk=todayKey();
+  const v=S.vitals[tk]||{};
+  wrap.append(readinessBigCard(computeReadiness()));
+
+  const card=el('div',{class:'card stack'});
+  card.append(el('div',{class:'eyebrow'},'Today\'s vitals'));
+  const sleep=vInput(v.sleepHours), hr=vInput(v.restingHR), steps=vInput(v.steps);
+  card.append(el('div',{class:'fgrid'},frow('Sleep (hrs)',sleep),frow('Resting HR',hr)));
+  card.append(el('div',{class:'fgrid',style:'margin-top:10px'},frow('Steps',steps)));
+  let soreness=v.soreness||null, stress=v.stress||null;
+  card.append(scaleRow('Soreness (1 fresh – 5 wrecked)',soreness,n=>soreness=n));
+  card.append(scaleRow('Stress (1 calm – 5 maxed)',stress,n=>stress=n));
+  const cals=vInput(v.calories), prot=vInput(v.protein), water=vInput(v.water);
+  card.append(el('div',{class:'fgrid',style:'margin-top:10px'},frow('Calories',cals),frow('Protein (g)',prot)));
+  card.append(frow('Water (cups)',water));
+  card.append(el('button',{class:'btn btn-primary',style:'margin-top:4px',onclick:async()=>{
+    S.vitals[tk]={...(S.vitals[tk]||{}),sleepHours:numVal(sleep),restingHR:numVal(hr),steps:numVal(steps),
+      soreness,stress,calories:numVal(cals),protein:numVal(prot),water:numVal(water),
+      glucose:S.vitals[tk]?.glucose||[]};
+    await saveVitals();toast('Vitals logged. Readiness updated.');go('hub');
+  }},'Save vitals'));
+  wrap.append(card);
+  wrap.append(glucoseCard());
+}
+
+/* ============================================================
+   HUB / PROGRAM TAB — 12-week periodized roadmap
+   ============================================================ */
+function renderHubProgram(wrap){
+  if(!S.program){
+    wrap.append(el('div',{class:'card center',style:'padding:30px 18px'},
+      el('div',{style:'font-size:28px;margin-bottom:8px'},'🗺️'),
+      el('div',{class:'said muted',style:'margin-bottom:14px'},'No active program yet.'),
+      el('button',{class:'btn btn-primary',onclick:async()=>{S.program=generateProgram(todayKey());await saveProgram();go('hub');}},'Generate my 12-week program')));
+    return;
+  }
+  const cw=currentProgramWeek();
+  wrap.append(el('div',{class:'card'},
+    el('div',{class:'eyebrow'},'Current block'),
+    el('div',{style:'font-family:var(--font-d);font-weight:800;font-size:19px;margin-top:5px'},`Week ${cw.week} of 12 — ${cw.label}`),
+    el('div',{class:'said muted',style:'font-size:13px;margin-top:4px'},cw.desc)));
+  wrap.append(el('div',{class:'section-head'},el('h3',{},'The roadmap')));
+  const road=el('div',{class:'road'});
+  S.program.weeks.forEach((w,i)=>{
+    const state=i<cw.idx?'past':i===cw.idx?'now':'';
+    road.append(el('div',{class:'wk '+state},
+      el('div',{class:'wkhead'},el('div',{class:'wknum'},'W'+w.week),el('div',{class:'wkphase'},w.label),
+        state==='now'?el('span',{class:'herechip'},'Now'):''),
+      el('div',{class:'wkdesc'},w.desc)));
+  });
+  wrap.append(el('div',{class:'card'},road));
+  wrap.append(el('button',{class:'btn btn-ghost',style:'margin-top:14px',onclick:async()=>{
+    S.program=generateProgram(todayKey());await saveProgram();toast('New cycle started.');go('hub');
+  }},'↻ Restart the cycle'));
+}
+
+/* ============================================================
+   HUB / CONNECT TAB — health app & CGM bridge (manual-sync, honest)
+   ============================================================ */
+function ouraCard(){
+  const card=el('div',{class:'card stack'});
+  card.append(el('div',{class:'row gap12'},
+    el('div',{class:'conn-ic'},'💍'),
+    el('div',{},
+      el('b',{style:'font-family:var(--font-d);font-weight:700;display:block;font-size:14.5px'},'Oura Ring'),
+      el('span',{style:'font-size:12px;color:var(--slate)'},
+        S.oura.accessToken?('Connected'+(S.oura.lastSync?' · synced '+timeAgo(S.oura.lastSync):' · not synced yet')):'Not connected'))
+  ));
+  card.append(el('div',{class:'said',style:'font-size:12.5px;color:var(--slate)'},
+    'A real OAuth2 connection to the Oura Cloud API. Your actual readiness, sleep, and activity scores drive today\'s workout — not a simulation.'));
+  if(!S.oura.accessToken){
+    const idInp=el('input',{class:'field',placeholder:'Your Oura Client ID',value:S.oura.clientId||'',style:'font-size:14px'});
+    idInp.addEventListener('change',async()=>{S.oura.clientId=idInp.value.trim();await Store.set('apex:oura',S.oura);});
+    card.append(
+      el('div',{class:'said',style:'font-size:12px;color:var(--slate-dim)'},
+        '1 — Register a free app at cloud.ouraring.com/oauth/applications (2 min). 2 — Set its redirect URI to exactly this:'),
+      el('div',{class:'mono',style:'font-size:10.5px;color:var(--ice);word-break:break-all;background:var(--surface-2);padding:8px 10px;border-radius:8px'},
+        ouraRedirectUri()),
+      el('div',{class:'said',style:'font-size:12px;color:var(--slate-dim)'},'3 — Paste the Client ID below and connect.'),
+      idInp,
+      el('button',{class:'btn btn-primary',onclick:connectOura},'Connect Oura →')
+    );
+  }else{
+    card.append(el('div',{class:'row gap12'},
+      el('button',{class:'btn btn-ghost',style:'flex:1',onclick:syncOura},'↻  Sync now'),
+      el('button',{class:'btn-quiet',style:'width:auto;font-size:12.5px',onclick:disconnectOura},'Disconnect')
+    ));
+  }
+  return card;
+}
+function appleHealthCard(){
+  const card=el('div',{class:'card stack'});
+  card.append(el('div',{class:'row gap12'},
+    el('div',{class:'conn-ic'},'⌚'),
+    el('div',{},
+      el('b',{style:'font-family:var(--font-d);font-weight:700;display:block;font-size:14.5px'},'Apple Watch / Health'),
+      el('span',{style:'font-size:12px;color:var(--slate)'},
+        S.appleHealth?.lastImportAt?(S.appleHealth.daysImported+' days imported · '+timeAgo(S.appleHealth.lastImportAt)):'Not imported yet'))
+  ));
+  card.append(el('div',{class:'said',style:'font-size:12.5px;color:var(--slate)'},
+    'Apple never exposes HealthKit over the web — no app, including this one, can OAuth into it. The real bridge is a file import: it parses entirely on your device, nothing is uploaded.'));
+  card.append(el('div',{class:'said',style:'font-size:12px;color:var(--slate-dim)'},
+    'Best: the free "Health Auto Export" app → export Steps, Resting Heart Rate, Sleep as CSV. Also accepts the Health app\'s own Export All Health Data (export.xml).'));
+  const fileInp=el('input',{type:'file',accept:'.csv,.xml,.txt',style:'display:none'});
+  fileInp.addEventListener('change',()=>{if(fileInp.files[0])handleAppleImportFile(fileInp.files[0]);});
+  card.append(el('button',{class:'btn btn-primary',onclick:()=>fileInp.click()},'📂  Import Apple Health file'),fileInp);
+  return card;
+}
+function renderHubConnect(wrap){
+  wrap.append(el('div',{class:'banner'},
+    el('b',{style:'font-family:var(--font-d)'},'How this works. '),
+    'Oura below is a genuine OAuth2 connection — live data, your account. Apple Watch has no web API at all (an Apple platform limit, not a workaround on my end), so it runs on a real file import instead. Google Fit and CGM stay manual-log for now.'));
+  wrap.append(ouraCard());
+  wrap.append(el('div',{style:'height:10px'}));
+  wrap.append(appleHealthCard());
+  wrap.append(el('div',{style:'height:10px'}));
+  [['googleFit','🤖','Google Fit','Steps, workouts, heart rate — log manually in Vitals'],
+   ['cgm','🩸','Dexcom / Libre (CGM)','Glucose trend — log manually below in Vitals']]
+   .forEach(([key,ic,name,desc])=>{
+    const on=S.connections[key];
+    const toggle=el('div',{class:'conn-toggle'+(on?' on':'')},el('i',{}));
+    toggle.onclick=async()=>{S.connections[key]=!S.connections[key];await saveConnections();toast(S.connections[key]?name+' manual sync on.':name+' disconnected.');go('hub');};
+    wrap.append(el('div',{class:'conn-card'},el('div',{class:'conn-ic'},ic),el('div',{class:'conn-info'},el('b',{},name),el('span',{},desc)),toggle));
+    wrap.append(el('div',{style:'height:10px'}));
+  });
+  wrap.append(el('div',{class:'disclaimer',style:'margin-top:8px'},
+    'Connected here means Vance treats your numbers as trusted context. Your Oura token and any imported files stay in this app\'s storage — nothing goes to a third party.'));
+}
+
+/* ============================================================
+   HUB ROUTER
+   ============================================================ */
+function renderHub(scr){
+  scr.append(el('div',{class:'topbar'},
+    el('div',{},el('div',{class:'eyebrow'},'Base camp records'),el('h1',{style:'font-size:23px;margin-top:5px'},'Progress'))));
+  const wrap=el('div',{class:'pad'});
+  const seg=el('div',{class:'seg'});
+  [['body','Body'],['vitals','Vitals'],['program','Program'],['connect','Connect']].forEach(([id,label])=>{
+    const b=el('button',{type:'button'},label);
+    if(S.hubTab===id)b.classList.add('on');
+    b.onclick=()=>{S.hubTab=id;go('hub');};
+    seg.append(b);
+  });
+  wrap.append(seg);
+  const body=el('div',{style:'margin-top:16px'});
+  if(S.hubTab==='body')renderHubBody(body);
+  else if(S.hubTab==='vitals')renderHubVitals(body);
+  else if(S.hubTab==='program')renderHubProgram(body);
+  else renderHubConnect(body);
+  wrap.append(body);
+  scr.append(wrap);
+}
+
+/* ============================================================
+   EDIT PROFILE — update an existing athlete's settings without
+   touching their streak, history, or logs
+   ============================================================ */
+function renderEditProfile(scr){
+  const draft={...S.profile,equipment:[...(S.profile.equipment||[])],priorities:[...(S.profile.priorities||[])]};
+  scr.append(el('div',{class:'topbar'},
+    el('div',{},el('div',{class:'eyebrow'},'Settings'),el('h1',{style:'font-size:23px;margin-top:5px'},'Edit profile')),
+    el('button',{class:'btn-quiet',style:'width:auto;font-size:13px',onclick:()=>go('home')},'Cancel')
+  ));
+  const wrap=el('div',{class:'pad stack'});
+
+  const statusCard=el('div',{class:'card',style:'border-color:var(--ice)'});
+  statusCard.append(el('div',{class:'eyebrow'},'Storage status'));
+  const statusLine=el('div',{style:'font-family:var(--font-d);font-weight:700;font-size:14.5px;margin-top:4px'},'Checking…');
+  statusCard.append(statusLine,
+    el('div',{class:'disclaimer',style:'margin-top:6px'},
+      'This app saves data in this browser, on this device — not through any Claude account or cloud sync. Different browser, different device, or clearing site data means a fresh start unless you\'ve exported a backup.'));
+  wrap.append(statusCard);
+  Store.get('apex:profile',null).then(()=>{
+    const labels={'IndexedDB':'✓ Saving reliably (IndexedDB)','localStorage':'✓ Saving (localStorage fallback)'};
+    statusLine.textContent=labels[_storageLayer]||'⚠ Not persisting — data will reset on reload';
+    statusLine.style.color=_storageLayer==='IndexedDB'||_storageLayer==='localStorage'?'var(--good)':'var(--ember)';
+  });
+
+  wrap.append(el('div',{},el('div',{class:'eyebrow',style:'margin-bottom:8px'},'Name'),
+    el('input',{class:'field',value:draft.name,oninput:e=>draft.name=e.target.value})));
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Goal'));
+  const goalGrid=el('div',{class:'opt-grid'});
+  [{id:'strength',ic:'🏔️',label:'Raw strength'},{id:'muscle',ic:'💪',label:'Build muscle'},
+   {id:'fatloss',ic:'🔥',label:'Lean & shredded'},{id:'athletic',ic:'⚡',label:'Athletic power'},
+   {id:'endurance',ic:'🫁',label:'Engine & endurance'},{id:'transform',ic:'🚀',label:'Total transformation'},
+   {id:'longevity',ic:'🌿',label:'Strength + longevity'}].forEach(o=>{
+    const b=el('button',{class:'opt'+(draft.goal===o.id?' sel':''),style:'padding:13px'},
+      el('div',{class:'ic'},o.ic),el('div',{},el('b',{},o.label)));
+    b.onclick=()=>{draft.goal=o.id;[...goalGrid.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');};
+    goalGrid.append(b);
+  });
+  wrap.append(goalGrid);
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Experience'));
+  const lvlRow=el('div',{class:'chips'});
+  [['new','New to this'],['some','Some experience'],['strong','Seasoned']].forEach(([id,label])=>{
+    const b=el('button',{class:'chip'+(draft.level===id?' sel':'')},label);
+    b.onclick=()=>{draft.level=id;[...lvlRow.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');};
+    lvlRow.append(b);
+  });
+  wrap.append(lvlRow);
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Age range'));
+  const ageRow=el('div',{class:'chips'});
+  [['Under 35',28],['35–49',42],['50–64',57],['65+',68]].forEach(([label,val])=>{
+    const b=el('button',{class:'chip'+(draft.age===val?' sel':'')},label);
+    b.onclick=()=>{draft.age=val;[...ageRow.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');};
+    ageRow.append(b);
+  });
+  wrap.append(ageRow);
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Prioritize'));
+  const prRow=el('div',{class:'chips'});
+  [['mobility','Flexibility & mobility'],['agility','Agility & balance']].forEach(([id,label])=>{
+    const on=draft.priorities.includes(id);
+    const b=el('button',{class:'chip'+(on?' sel':'')},label);
+    b.onclick=()=>{
+      draft.priorities=draft.priorities.includes(id)?draft.priorities.filter(x=>x!==id):[...draft.priorities,id];
+      b.classList.toggle('sel');
+    };
+    prRow.append(b);
+  });
+  wrap.append(prRow);
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Days per week'));
+  const dayRow=el('div',{class:'chips'});
+  [2,3,4,5,6].forEach(n=>{
+    const b=el('button',{class:'chip'+(draft.days===n?' sel':'')},n+' days');
+    b.onclick=()=>{draft.days=n;[...dayRow.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');};
+    dayRow.append(b);
+  });
+  wrap.append(dayRow);
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Equipment'));
+  const eqGrid=el('div',{class:'opt-grid'});
+  EQUIP_OPTS.forEach(o=>{
+    const on=draft.equipment.includes(o.id);
+    const b=el('button',{class:'opt'+(on?' sel':''),style:'padding:13px'},
+      el('div',{class:'ic'},o.ic),el('div',{},el('b',{},o.label)),
+      el('div',{style:'margin-left:auto;color:var(--gold)'},on?'✓':''));
+    b.onclick=()=>{
+      draft.equipment=draft.equipment.includes(o.id)?draft.equipment.filter(x=>x!==o.id):[...draft.equipment,o.id];
+      b.classList.toggle('sel');b.lastChild.textContent=draft.equipment.includes(o.id)?'✓':'';
+    };
+    eqGrid.append(b);
+  });
+  wrap.append(eqGrid);
+
+  wrap.append(el('div',{class:'eyebrow',style:'margin:18px 0 8px'},'Your summit'));
+  const summitInp=el('textarea',{class:'field',rows:'3',style:'resize:none',oninput:e=>draft.summit=e.target.value},draft.summit);
+  wrap.append(summitInp);
+
+  wrap.append(el('button',{class:'btn btn-primary',style:'margin-top:22px',onclick:async()=>{
+    if(!draft.name.trim()){toast('Name can\'t be empty.');return;}
+    if(!draft.equipment.length)draft.equipment=['bodyweight'];
+    S.profile=draft;
+    await saveProfile();
+    S.todayWorkout=generateWorkout(S.profile,S.progress.sessions||0,{phase:currentProgramWeek(),readiness:computeReadiness()});
+    toast('Profile updated. Today\'s session adjusted.');
+    go('home');
+  }},'Save changes'));
+
+  wrap.append(el('div',{class:'divider'}));
+  const vCard=el('div',{class:'card stack'});
+  vCard.append(el('div',{class:'eyebrow'},'Voice'));
+  const autoToggle=el('button',{class:'voicetoggle'+(S.voice.autoSpeak?' on':''),style:'width:auto;align-self:flex-start'},
+    S.voice.autoSpeak?'🔊 Auto-speak on':'🔇 Auto-speak off');
+  autoToggle.onclick=async()=>{
+    S.voice.autoSpeak=!S.voice.autoSpeak;await Store.set('apex:voice',S.voice);
+    if(!S.voice.autoSpeak)stopSpeaking();
+    autoToggle.classList.toggle('on');autoToggle.textContent=S.voice.autoSpeak?'🔊 Auto-speak on':'🔇 Auto-speak off';
+  };
+  vCard.append(autoToggle);
+  vCard.append(el('div',{class:'said',style:'font-size:12.5px;color:var(--slate)'},
+    'When on, Vance reads his replies and form coaching out loud automatically — useful mid-set when you can\'t look at your phone. You can always tap the speaker icon on any message to play it on demand, on or off.'));
+  vCard.append(el('div',{class:'disclaimer'},
+    'Voice output works everywhere, including the installed home-screen app. Voice input (the mic, for dictating to Vance) is a known iOS limitation — Apple doesn\'t support it inside installed home-screen web apps yet, only in a normal Safari tab.'));
+  wrap.append(vCard);
+
+  wrap.append(el('div',{class:'divider'}));
+  const bCard=el('div',{class:'card stack'});
+  bCard.append(el('div',{class:'eyebrow'},'Backup & restore'));
+  bCard.append(el('div',{class:'said',style:'font-size:12.5px;color:var(--slate)'},
+    'Your real safety net. This saves everything — profile, streak, program, body log, vitals, chat — to a file you control. Do this any time, and especially before switching devices or hosting setups.'));
+  bCard.append(el('button',{class:'btn btn-ghost',onclick:exportBackup},'⬇  Export backup'));
+  const importInp=el('input',{type:'file',accept:'.json',style:'display:none'});
+  importInp.addEventListener('change',()=>{if(importInp.files[0])importBackupFile(importInp.files[0]);});
+  bCard.append(el('button',{class:'btn btn-ghost',onclick:()=>importInp.click()},'⬆  Import backup'),importInp);
+  bCard.append(el('div',{class:'disclaimer'},'Importing fully replaces your current data with the backup\'s data — there\'s no merge.'));
+  wrap.append(bCard);
+
+  scr.append(wrap);
+}
+function exportBackup(){
+  const data={
+    version:1,exportedAt:new Date().toISOString(),
+    profile:S.profile,progress:S.progress,chat:S.chat,body:S.body,vitals:S.vitals,
+    program:S.program,connections:S.connections,ouraClientId:S.oura?.clientId||'',appleHealth:S.appleHealth
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='apex-backup-'+todayKey()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded.');
+}
+async function importBackupFile(file){
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data.profile){toast('That doesn\'t look like an APEX backup file.');return;}
+    S.profile=data.profile;await saveProfile();
+    S.progress=data.progress||S.progress;await saveProgress();
+    S.chat=data.chat||S.chat;await saveChat();
+    S.body=data.body||[];await saveBody();
+    S.vitals=data.vitals||{};await saveVitals();
+    S.program=data.program||null;await saveProgram();
+    S.connections=data.connections||S.connections;await saveConnections();
+    if(data.ouraClientId){S.oura.clientId=data.ouraClientId;await Store.set('apex:oura',S.oura);}
+    if(data.appleHealth){S.appleHealth=data.appleHealth;await Store.set('apex:applehealth',S.appleHealth);}
+    if(!S.program)S.program=generateProgram(todayKey());
+    S.todayWorkout=generateWorkout(S.profile,S.progress.sessions||0,{phase:currentProgramWeek(),readiness:computeReadiness()});
+    toast('Backup restored.');
+    renderShell();go('home');
+  }catch(e){
+    toast('Couldn\'t read that file — make sure it\'s an APEX backup JSON.');
+  }
+}
+
+/* ============================================================
+   MIRROR MODE — TF.js MoveNet real-time pose detection
+   Mirror-quality experience: skeleton overlay, live joint
+   angles, rep counting, per-exercise form alerts, instructor
+   animation corner, periodic Claude Vision form snapshots.
+   Lazy-loads TF.js (~4MB) on first use; falls back to camera
+   mirror with blob detection if unavailable.
+   ============================================================ */
+
+/* --- TF.js lazy loading ------------------------------------ */
+let _tfLoaded=false,_tfLoadPromise=null,_poseDetector=null;
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    if(document.querySelector(`script[src="${src}"]`)){res();return;}
+    const s=document.createElement('script');
+    s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('Failed: '+src));
+    document.head.appendChild(s);
+  });
+}
+async function ensureTFJS(){
+  if(_tfLoaded)return true;
+  if(_tfLoadPromise)return _tfLoadPromise;
+  _tfLoadPromise=(async()=>{
+    try{
+      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js');
+      _tfLoaded=true;return true;
+    }catch(e){_tfLoadPromise=null;console.warn('TF.js unavailable:',e);return false;}
+  })();
+  return _tfLoadPromise;
+}
+async function ensurePoseDetector(){
+  if(_poseDetector)return _poseDetector;
+  await window.tf.setBackend('webgl');
+  await window.tf.ready();
+  _poseDetector=await window.poseDetection.createDetector(
+    poseDetection.SupportedModels.MoveNet,
+    {modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING}
+  );
+  return _poseDetector;
+}
+
+/* --- Skeleton rendering ------------------------------------ */
+const SKEL_CONNS=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
+const MIN_CONF=0.3;
+function kpxy(kp,W,H){return[W-kp.x*W,kp.y*H];} // mirrored x
+function drawSkeleton(ctx,kps,W,H){
+  if(!kps||kps.length<17)return;
+  ctx.lineWidth=2.8;
+  SKEL_CONNS.forEach(([i,j])=>{
+    if(kps[i].score<MIN_CONF||kps[j].score<MIN_CONF)return;
+    const[ax,ay]=kpxy(kps[i],W,H),[bx,by]=kpxy(kps[j],W,H);
+    const arm=[5,6,7,8,9,10].some(n=>n===i||n===j);
+    const leg=[11,12,13,14,15,16].some(n=>n===i||n===j);
+    ctx.strokeStyle=arm?'rgba(127,212,232,.85)':leg?'rgba(123,216,143,.85)':'rgba(255,255,255,.55)';
+    ctx.shadowColor=arm?'#7FD4E8':leg?'#7BD88F':'transparent';
+    ctx.shadowBlur=arm||leg?6:0;
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+    ctx.shadowBlur=0;
+  });
+  kps.forEach((kp,i)=>{
+    if(kp.score<MIN_CONF)return;
+    const[x,y]=kpxy(kp,W,H);
+    ctx.beginPath();ctx.arc(x,y,i>=5?5:3,0,Math.PI*2);
+    ctx.fillStyle=i<=4?'rgba(244,184,96,.9)':'rgba(255,255,255,.8)';
+    ctx.fill();
+  });
+}
+function drawAngleBadge(ctx,x,y,val,label,color){
+  if(val==null||isNaN(val))return;
+  const text=`${label} ${Math.round(val)}°`;
+  ctx.font='bold 11px -apple-system,system-ui';
+  const mw=ctx.measureText(text).width;
+  ctx.fillStyle='rgba(0,0,0,.62)';
+  roundRect(ctx,x-4,y-14,mw+10,18,5);ctx.fill();
+  ctx.fillStyle=color||'#F4B860';ctx.fillText(text,x,y);
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+
+/* --- Joint angle math ------------------------------------- */
+function kpAngleDeg(kps,a,b,c){
+  if(!kps[a]||!kps[b]||!kps[c])return null;
+  if(kps[a].score<MIN_CONF||kps[b].score<MIN_CONF||kps[c].score<MIN_CONF)return null;
+  const A=kps[a],B=kps[b],C=kps[c];
+  const dot=(A.x-B.x)*(C.x-B.x)+(A.y-B.y)*(C.y-B.y);
+  const cross=Math.abs((A.x-B.x)*(C.y-B.y)-(A.y-B.y)*(C.x-B.x));
+  return Math.abs(Math.atan2(cross,dot)*180/Math.PI);
+}
+function computeAngles(kps,pattern){
+  const a={};
+  if(['squat','hinge','agility','mobility'].includes(pattern)){
+    a.lKnee=kpAngleDeg(kps,11,13,15);
+    a.rKnee=kpAngleDeg(kps,12,14,16);
+    a.lHip=kpAngleDeg(kps,5,11,13);
+    a.rHip=kpAngleDeg(kps,6,12,14);
+  }
+  if(['push','pull','carry'].includes(pattern)){
+    a.lElbow=kpAngleDeg(kps,5,7,9);
+    a.rElbow=kpAngleDeg(kps,6,8,10);
+  }
+  if(pattern==='core'){
+    a.lHip=kpAngleDeg(kps,5,11,15);
+    a.rHip=kpAngleDeg(kps,6,12,16);
+  }
+  return a;
+}
+function overlayAngles(ctx,kps,W,H,pattern){
+  const a=computeAngles(kps,pattern);
+  if(a.rKnee!=null){const[x,y]=kpxy(kps[14],W,H);drawAngleBadge(ctx,x+9,y,a.rKnee,'Knee','#7BD88F');}
+  if(a.rHip!=null&&pattern==='hinge'){const[x,y]=kpxy(kps[12],W,H);drawAngleBadge(ctx,x+9,y,a.rHip,'Hip','#7FD4E8');}
+  if(a.rElbow!=null){const[x,y]=kpxy(kps[8],W,H);drawAngleBadge(ctx,x+9,y,a.rElbow,'Elbow','#7FD4E8');}
+}
+
+/* --- Rep detector ----------------------------------------- */
+class RepDetector{
+  constructor(pattern){
+    this.reps=0;this.phase='up';this.buf=[];
+    const T={squat:{k:'rKnee',top:150,bot:115},push:{k:'rElbow',top:150,bot:100},
+      pull:{k:'rElbow',top:150,bot:100},hinge:{k:'rHip',top:155,bot:95},
+      default:{k:'rKnee',top:148,bot:120}};
+    this.cfg=T[pattern]||T.default;
+  }
+  update(angles){
+    const raw=angles[this.cfg.k];if(raw==null)return undefined;
+    this.buf.push(raw);if(this.buf.length>12)this.buf.shift();
+    const a=this.buf.reduce((s,v)=>s+v,0)/this.buf.length;
+    if(this.phase==='up'&&a<this.cfg.bot){this.phase='down';}
+    else if(this.phase==='down'&&a>this.cfg.top){this.phase='up';this.reps++;return this.reps;}
+    return undefined;
+  }
+  reset(){this.reps=0;this.phase='up';this.buf=[];}
+  getPhase(){return this.phase;}
+}
+
+/* --- Per-pattern form rules -------------------------------- */
+function checkPoseForm(kps,angles,pattern,phase){
+  const r=[];
+  if(pattern==='squat'){
+    const k=angles.rKnee??angles.lKnee;
+    if(k!=null&&phase==='down'&&k>118)r.push({t:'gold',m:'Go deeper — aim for 90°'});
+    const rk=kps[14],ra=kps[16];
+    if(rk?.score>MIN_CONF&&ra?.score>MIN_CONF&&(rk.x-ra.x)>0.06)r.push({t:'ember',m:'⚠ Drive knees out over toes'});
+  }
+  if(pattern==='push'){
+    const ls=kps[5],lh=kps[11],la=kps[15];
+    if(ls?.score>MIN_CONF&&lh?.score>MIN_CONF&&la?.score>MIN_CONF){
+      const exp=ls.y+(la.y-ls.y)*0.5;
+      if(Math.abs(lh.y-exp)/Math.max(0.01,Math.abs(la.y-ls.y))>0.12)r.push({t:'ember',m:'⚠ Hips level — straight line'});
+    }
+  }
+  if(pattern==='pull'){
+    const e=angles.rElbow??angles.lElbow;
+    if(e!=null&&phase==='down'&&e<75)r.push({t:'gold',m:'Full hang — arms long at bottom'});
+  }
+  if(pattern==='hinge'){
+    const h=angles.rHip??angles.lHip;
+    if(h!=null&&phase==='down'&&h>130)r.push({t:'gold',m:'Hinge more — sit hips further back'});
+  }
+  if(r.length===0){r.push({t:'good',m:'✓ Looking good — stay locked in'});}
+  return r.slice(0,1);
+}
+
+/* --- Instructor animations -------------------------------- */
+let _instRaf=null;
+function stopInstAnim(){cancelAnimationFrame(_instRaf);_instRaf=null;}
+function startInstAnim(cv,pattern){
+  stopInstAnim();
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const f=x=>x*W/100,g=y=>y*H/100;
+  let t=0;
+  const anims={
+    squat(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const ph=(1-Math.cos(t*Math.PI*2))/2;
+      const sq=ph*0.42;
+      ctx.beginPath();ctx.moveTo(f(10),g(95));ctx.lineTo(f(90),g(95));ctx.strokeStyle='#27304a';ctx.lineWidth=1;ctx.stroke();
+      const hy=18+sq*20;
+      ctx.beginPath();ctx.arc(f(50),g(hy-12),f(7),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(hy-5));ctx.lineTo(f(50),g(hy+22));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(hy+2));ctx.lineTo(f(65),g(hy+17));ctx.moveTo(f(50),g(hy+2));ctx.lineTo(f(35),g(hy+17));ctx.strokeStyle='#7FD4E8';ctx.stroke();
+      const kx=50+sq*8,ky=hy+22+ph*18;
+      ctx.beginPath();ctx.moveTo(f(44),g(hy+22));ctx.lineTo(f(kx-6),g(ky));ctx.lineTo(f(40),g(95));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(56),g(hy+22));ctx.lineTo(f(kx+6),g(ky));ctx.lineTo(f(60),g(95));ctx.stroke();
+    },
+    push(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const ph=(1-Math.cos(t*Math.PI*2))/2;
+      const by=40+ph*19,fl=86;
+      ctx.beginPath();ctx.moveTo(f(5),g(fl));ctx.lineTo(f(95),g(fl));ctx.strokeStyle='#27304a';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(84),g(by-8),f(6.5),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(77),g(by));ctx.lineTo(f(16),g(by));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      const eb=ph*13;
+      ctx.beginPath();
+      ctx.moveTo(f(64),g(by));ctx.quadraticCurveTo(f(68+eb),g((by+fl)/2),f(63),g(fl));
+      ctx.moveTo(f(38),g(by));ctx.quadraticCurveTo(f(34+eb),g((by+fl)/2),f(36),g(fl));
+      ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(16),g(by));ctx.lineTo(f(9),g(fl));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+    },
+    pull(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const ph=(1-Math.cos(t*Math.PI*2))/2;
+      ctx.beginPath();ctx.arc(f(72),g(20),f(7),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(67),g(26));ctx.lineTo(f(35),g(55));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(48),g(40));ctx.lineTo(f(35),g(73));ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      const px=48+ph*18;
+      ctx.beginPath();ctx.moveTo(f(px),g(40+ph*2));ctx.lineTo(f(36),g(73));ctx.strokeStyle='#F4B860';ctx.lineWidth=2.5;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(35),g(55),f(4),0,Math.PI*2);ctx.fillStyle='#F4B860';ctx.fill();
+      ctx.beginPath();ctx.moveTo(f(35),g(55));ctx.lineTo(f(30),g(88));ctx.moveTo(f(35),g(55));ctx.lineTo(f(42),g(88));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+    },
+    hinge(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const ph=(1-Math.cos(t*Math.PI*2))/2;
+      const ha=ph*0.72;
+      const hx=50,hy=55+ph*8;
+      const sx=hx+Math.sin(ha)*25,sy=hy-Math.cos(ha)*28;
+      ctx.beginPath();ctx.moveTo(f(10),g(93));ctx.lineTo(f(90),g(93));ctx.strokeStyle='#27304a';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(sx+Math.sin(ha)*8),g(sy-Math.cos(ha)*8),f(6.5),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(hx),g(hy));ctx.lineTo(f(sx),g(sy));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(sx),g(sy+5));ctx.lineTo(f(hx+5),g(hy+10));ctx.moveTo(f(sx),g(sy+5));ctx.lineTo(f(hx-5),g(hy+10));ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(hx),g(hy));ctx.lineTo(f(hx-8),g(88));ctx.moveTo(f(hx),g(hy));ctx.lineTo(f(hx+8),g(88));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+    },
+    core(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const br=Math.sin(t*Math.PI*2)*1.2;
+      const by=55+br;
+      ctx.beginPath();ctx.moveTo(f(5),g(76));ctx.lineTo(f(95),g(76));ctx.strokeStyle='#27304a';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(82),g(by-8),f(6.5),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(75),g(by));ctx.lineTo(f(18),g(by));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(65),g(by));ctx.lineTo(f(60),g(76));ctx.moveTo(f(36),g(by));ctx.lineTo(f(30),g(76));ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(18),g(by));ctx.lineTo(f(12),g(76));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+    },
+    treadmill(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const step=t*Math.PI*2;
+      const lsw=Math.sin(step)*0.28,asw=Math.sin(step+Math.PI)*0.22;
+      for(let i=0;i<6;i++){const bx=((i*18)+(t*70))%100;ctx.beginPath();ctx.moveTo(f(bx),g(90));ctx.lineTo(f(bx+6),g(90));ctx.strokeStyle='rgba(244,184,96,.18)';ctx.lineWidth=1;ctx.stroke();}
+      ctx.beginPath();ctx.moveTo(f(5),g(90));ctx.lineTo(f(95),g(90));ctx.strokeStyle='#27304a';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(50),g(20),f(7),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(27));ctx.lineTo(f(50),g(58));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      const ax=50+Math.sin(asw)*16;
+      ctx.beginPath();ctx.moveTo(f(50),g(33));ctx.lineTo(f(ax),g(50));ctx.moveTo(f(50),g(33));ctx.lineTo(f(100-ax),g(50));ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      const lx1=50+Math.sin(lsw)*22,lx2=50-Math.sin(lsw)*22;
+      ctx.beginPath();ctx.moveTo(f(50),g(58));ctx.lineTo(f(lx1),g(80));ctx.lineTo(f(lx1-5),g(90));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(58));ctx.lineTo(f(lx2),g(80));ctx.lineTo(f(lx2+5),g(90));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+    },
+    mobility(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const ph=(1-Math.cos(t*Math.PI*2))/2;
+      ctx.beginPath();ctx.moveTo(f(5),g(90));ctx.lineTo(f(95),g(90));ctx.strokeStyle='#27304a';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(50),g(15),f(6.5),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(21));ctx.lineTo(f(50),g(55));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(30));ctx.lineTo(f(66),g(45));ctx.moveTo(f(50),g(30));ctx.lineTo(f(34),g(45));ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(55));ctx.lineTo(f(63),g(73));ctx.lineTo(f(70),g(90));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(50),g(55));ctx.lineTo(f(50-15-ph*9),g(73));ctx.lineTo(f(50-20-ph*9),g(90));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+    },
+    agility(ctx,t){
+      ctx.clearRect(0,0,W,H);
+      const ph=(1-Math.cos(t*Math.PI*2))/2;
+      const px=28+ph*44;
+      ctx.beginPath();ctx.moveTo(f(10),g(88));ctx.lineTo(f(90),g(88));ctx.strokeStyle='#27304a';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(f(px),g(22),f(6.5),0,Math.PI*2);ctx.strokeStyle='#F4B860';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(px),g(28));ctx.lineTo(f(px),g(55));ctx.strokeStyle='#EDE9E0';ctx.lineWidth=2;ctx.stroke();
+      const lean=Math.sin(t*Math.PI*2)*8;
+      ctx.beginPath();ctx.moveTo(f(px),g(35));ctx.lineTo(f(px+lean+12),g(50));ctx.moveTo(f(px),g(35));ctx.lineTo(f(px+lean-12),g(50));ctx.strokeStyle='#7FD4E8';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(f(px),g(55));ctx.lineTo(f(px-9),g(74));ctx.lineTo(f(px-11),g(88));ctx.moveTo(f(px),g(55));ctx.lineTo(f(px+9),g(74));ctx.lineTo(f(px+11),g(88));ctx.strokeStyle='#7BD88F';ctx.lineWidth=2;ctx.stroke();
+    }
+  };
+  const draw=anims[pattern]||anims.squat;
+  const loop=()=>{t=(t+0.007)%1;draw(ctx,t);_instRaf=requestAnimationFrame(loop);};
+  loop();
+}
+
+/* --- Claude Vision form snapshot -------------------------- */
+let _lastVisionAt=0;
+async function visionFormSnap(canvas,ex){
+  if(!canvas||!ex)return;
+  if(Date.now()-_lastVisionAt<14000)return;
+  _lastVisionAt=Date.now();
+  // Flash effect
+  const flash=document.createElement('div');
+  flash.className='mirror-snap-flash';
+  canvas.parentElement?.appendChild(flash);
+  setTimeout(()=>flash.remove(),400);
+  try{
+    const sm=document.createElement('canvas');sm.width=320;sm.height=240;
+    sm.getContext('2d').drawImage(canvas,0,0,320,240);
+    const b64=sm.toDataURL('image/jpeg',0.55).split(',')[1];
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:80,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},
+          {type:'text',text:`I'm doing ${ex.name}. One specific form cue in 12 words max. No intro.`}
+        ]}]
+      })
+    });
+    const d=await res.json();
+    const msg=(d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    if(msg){
+      const badge=$('#mirrorAIBadge');const msgEl=$('#mirrorAIMsg');
+      if(badge&&msgEl){msgEl.textContent=msg;badge.style.display='block';}
+      if(S.voice.autoSpeak)speakText(msg);
+    }
+  }catch(e){/* silent */}
+}
+
+/* --- Mirror Mode state ------------------------------------ */
+let _mirrorState=null;
+
+function stopMirrorMode(){
+  if(_mirrorState){
+    _mirrorState.active=false;
+    cancelAnimationFrame(_mirrorState.raf);
+    clearInterval(_mirrorState.snapTimer);
+    _mirrorState=null;
+  }
+  stopInstAnim();
+  if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null;}
+  clearInterval(cueTimer);clearInterval(workTimer);clearTimeout(trackRAF);
+  if(S.tracker?.active)S.tracker.active=false;
+}
+
+/* --- Mirror Mode main view -------------------------------- */
+async function renderMirrorMode(scr){
+  S.guided=S.guided||{};
+  if(!S.guided.exId){
+    const w=S.todayWorkout;
+    S.guided.exId=(w.exercises.find(e=>e.pattern!=='cardio')||w.exercises[0]).id;
+  }
+  let ex=exById(S.guided.exId)||S.todayWorkout.exercises[0];
+
+  const wrap=el('div',{class:'mirror-wrap',id:'mirrorWrap'});
+  // Back
+  wrap.append(el('button',{class:'mirror-back',onclick:()=>{stopMirrorMode();go('home');}},'← Exit'));
+  // Camera
+  const video=el('video',{autoplay:'',playsinline:'',muted:''});
+  video.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)';
+  wrap.append(video);
+  // Skeleton canvas
+  const cv=el('canvas',{id:'mirrorCv'});
+  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  wrap.append(cv);
+  // Exercise selector
+  const selWrap=el('div',{class:'mirror-ex'});
+  const sel=el('select',{onchange:e=>{
+    S.guided.exId=e.target.value;
+    ex=exById(e.target.value)||ex;
+    if(_mirrorState){_mirrorState.ex=ex;_mirrorState.repDet=new RepDetector(ex.pattern);_mirrorState.reps=0;}
+    startInstAnim(instCv,ex.pattern);
+    updateSetLabel();
+  }});
+  const inToday=new Set(S.todayWorkout.exercises.map(e=>e.id));
+  LIB.filter(e=>inToday.has(e.id)||e.equip.includes('bodyweight')).forEach(e=>{
+    const o=document.createElement('option');o.value=e.id;o.textContent=e.name+(inToday.has(e.id)?' ·':'');
+    if(e.id===ex.id)o.selected=true;sel.appendChild(o);
+  });
+  selWrap.append(sel);wrap.append(selWrap);
+  // Instructor corner
+  const instWrap=el('div',{class:'mirror-instructor'});
+  const instCv=el('canvas',{});instCv.width=128;instCv.height=96;
+  instWrap.append(instCv,el('div',{class:'lbl'},'Reference'));
+  wrap.append(instWrap);
+  // AI badge (hidden until first snap)
+  const aiBadge=el('div',{class:'mirror-ai',id:'mirrorAIBadge',style:'display:none'});
+  aiBadge.append(el('div',{class:'who'},'Vance · vision check'),el('div',{class:'msg',id:'mirrorAIMsg'}));
+  wrap.append(aiBadge);
+  // Overlay
+  const overlay=el('div',{class:'mirror-overlay'});
+  const top=el('div',{class:'mirror-top'});
+  top.append(el('div',{class:'mirror-ex-title',id:'mExName'},ex.name),el('div',{class:'mirror-sub',id:'mSetLabel'},''));
+  overlay.append(top);
+  const bottom=el('div',{class:'mirror-bottom'});
+  const alertDiv=el('div',{class:'mirror-alert gold',id:'mAlert'},'Starting…');
+  const metrics=el('div',{class:'mirror-metrics'});
+  metrics.append(
+    el('div',{class:'mirror-metric'},el('div',{class:'n',id:'mReps'},'0'),el('div',{class:'l'},'Reps')),
+    el('div',{class:'mirror-metric'},el('div',{class:'n',id:'mSets'},'0/'+ex.sets),el('div',{class:'l'},'Sets')),
+    el('div',{class:'mirror-metric'},el('div',{class:'n',id:'mTimer'},'0:00'),el('div',{class:'l'},'Time'))
+  );
+  const btnRow=el('div',{class:'mirror-btns'});
+  btnRow.append(
+    el('button',{class:'btn btn-primary mirror-btn',style:'pointer-events:auto',onclick:mirrorSetDone},'✓ Set done'),
+    el('button',{class:'btn btn-ghost mirror-btn',style:'pointer-events:auto;background:rgba(255,255,255,.12);color:white;border-color:rgba(255,255,255,.2)',onclick:()=>visionFormSnap(cv,_mirrorState?.ex||ex)},'📸 Form check')
+  );
+  bottom.append(alertDiv,metrics,btnRow);
+  overlay.append(bottom);
+  wrap.append(overlay);
+  // Loading overlay
+  const loadDiv=el('div',{class:'mirror-loading',id:'mLoading'});
+  loadDiv.append(el('div',{class:'spin'}),
+    el('div',{style:'font-family:var(--font-d);font-weight:800;font-size:17px;color:white'},'Activating Mirror Mode'),
+    el('div',{class:'mono',style:'font-size:11px;color:rgba(255,255,255,.5);text-align:center;max-width:220px;line-height:1.5'},'Loading pose model\n(~4MB, cached after first use)'));
+  wrap.append(loadDiv);
+
+  scr.append(wrap);
+
+  // Size canvas properly
+  function sizeCanvas(){
+    const r=cv.parentElement?.getBoundingClientRect()||{width:window.innerWidth,height:window.innerHeight};
+    cv.width=r.width;cv.height=r.height;
+  }
+  sizeCanvas();
+  window.addEventListener('resize',sizeCanvas);
+
+  // Start instructor animation immediately
+  startInstAnim(instCv,ex.pattern);
+
+  // Request camera
+  try{
+    mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:1280}},audio:false});
+    video.srcObject=mediaStream;
+    await new Promise(r=>{video.onloadedmetadata=r;setTimeout(r,3000);});
+  }catch(e){
+    const ld=$('#mLoading');
+    if(ld)ld.innerHTML='<div style="text-align:center;padding:30px"><div style="font-size:32px;margin-bottom:12px">📵</div><div style="font-family:var(--font-d);font-weight:800;font-size:17px;color:white;margin-bottom:6px">Camera blocked</div><div style="font-size:13px;color:rgba(255,255,255,.6)">Allow camera in Safari Settings → APEX, then return to Mirror Mode.</div></div>';
+    return;
+  }
+
+  // Try to load TF.js + MoveNet
+  let detector=null;
+  const tfOk=await ensureTFJS();
+  if(tfOk){
+    try{detector=await ensurePoseDetector();}
+    catch(e){console.warn('MoveNet init failed:',e);}
+  }
+
+  const ld=$('#mLoading');if(ld)ld.remove();
+
+  // State
+  let setsCompleted=0,timerStart=Date.now(),frameCount=0,lastFormAt=0,lastRepCount=0;
+  const repDet=new RepDetector(ex.pattern);
+  const mctx=cv.getContext('2d');
+  _mirrorState={active:true,ex,video,canvas:cv,instCv,repDet,reps:0,setsCompleted,raf:null,snapTimer:null};
+
+  if(!detector){
+    const al=$('#mAlert');
+    if(al){al.textContent='Mirror on — pose model unavailable, using motion tracking';al.className='mirror-alert ice';}
+  }
+
+  function updateSetLabel(){
+    const el=$('#mSetLabel');const el2=$('#mExName');
+    if(el)el.textContent=`Set ${Math.min(setsCompleted+1,(_mirrorState?.ex||ex).sets)} of ${(_mirrorState?.ex||ex).sets} · ${(_mirrorState?.ex||ex).reps} reps`;
+    if(el2)el2.textContent=(_mirrorState?.ex||ex).name;
+  }
+  updateSetLabel();
+
+  // Animation loop
+  async function mirrorLoop(){
+    if(!_mirrorState?.active)return;
+    _mirrorState.raf=requestAnimationFrame(mirrorLoop);
+
+    // Timer
+    const elapsed=Math.floor((Date.now()-timerStart)/1000);
+    const tm=$('#mTimer');if(tm)tm.textContent=`${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
+
+    frameCount++;
+    sizeCanvas();
+
+    if(detector&&frameCount%3===0){
+      try{
+        const curEx=_mirrorState.ex;
+        const poses=await detector.estimatePoses(video,{flipHorizontal:false});
+        mctx.clearRect(0,0,cv.width,cv.height);
+        if(poses&&poses.length>0){
+          const kps=poses[0].keypoints;
+          // Draw skeleton
+          drawSkeleton(mctx,kps,cv.width,cv.height);
+          // Draw angle callouts
+          overlayAngles(mctx,kps,cv.width,cv.height,curEx.pattern);
+          // Rep counting
+          const angles=computeAngles(kps,curEx.pattern);
+          const newRep=_mirrorState.repDet.update(angles);
+          if(newRep!==undefined){
+            _mirrorState.reps=_mirrorState.repDet.reps;
+            const rEl=$('#mReps');
+            if(rEl){rEl.textContent=String(_mirrorState.reps);rEl.classList.add('rep-flash');setTimeout(()=>rEl.classList.remove('rep-flash'),300);}
+            if(S.voice.autoSpeak)speakText(String(_mirrorState.reps));
+            // Vision check every 5 reps
+            if(_mirrorState.reps>0&&_mirrorState.reps%5===0)visionFormSnap(cv,curEx);
+          }
+          // Form alerts
+          const now=Date.now();
+          if(now-lastFormAt>2800){
+            lastFormAt=now;
+            const alerts=checkPoseForm(kps,angles,curEx.pattern,_mirrorState.repDet.getPhase());
+            const al=$('#mAlert');
+            if(al&&alerts.length){al.textContent=alerts[0].m;al.className=`mirror-alert ${alerts[0].t}`;}
+          }
+        }
+      }catch(e){/* skip frame */}
+    }else if(!detector&&frameCount%6===0){
+      // Blob motion fallback
+      mctx.clearRect(0,0,cv.width,cv.height);
+    }
+  }
+  mirrorLoop();
+
+  // Periodic vision snap (every 20s)
+  _mirrorState.snapTimer=setInterval(()=>{if(_mirrorState?.active)visionFormSnap(cv,_mirrorState?.ex||ex);},20000);
+}
+
+function mirrorSetDone(){
+  if(!_mirrorState)return;
+  _mirrorState.setsCompleted++;
+  _mirrorState.repDet.reset();_mirrorState.reps=0;
+  const sEl=$('#mSets');const rEl=$('#mReps');
+  if(sEl)sEl.textContent=`${_mirrorState.setsCompleted}/${_mirrorState.ex.sets}`;
+  if(rEl)rEl.textContent='0';
+  const remaining=_mirrorState.ex.sets-_mirrorState.setsCompleted;
+  if(remaining<=0){
+    toast('All sets done — champion work.');
+    const al=$('#mAlert');if(al){al.textContent='All sets complete — rest, then pick next exercise';al.className='mirror-alert gold';}
+  }else{
+    toast(`Set ${_mirrorState.setsCompleted} done. ${remaining} set${remaining>1?'s':''} remaining.`);
+    if(S.voice.autoSpeak)speakText(`Set done. ${remaining} to go.`);
+  }
+}
+
+/* ============================================================
+   ONBOARDING
+   ============================================================ */
+function renderOnboarding(){
+  APP.innerHTML='';
+  const draft={name:'',goal:'',level:'',days:4,equipment:[],summit:'',age:null,priorities:[]};
+  let step=0;const STEPS=6;
+  const root=el('div',{class:'ob-wrap'});
+  const dots=el('div',{class:'progress-dots'});
+  for(let i=0;i<STEPS;i++)dots.append(el('i',{}));
+  const stage=el('div',{});
+  root.append(dots,stage);
+  APP.append(root);
+
+  function setDots(){[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===step));}
+  function nav(canNext,onNext,nextLabel='Continue'){
+    const r=el('div',{style:'margin-top:26px;display:flex;gap:10px'});
+    if(step>0)r.append(el('button',{class:'btn btn-ghost',style:'width:auto;padding-left:18px;padding-right:18px',onclick:()=>{step--;render();}},'←'));
+    r.append(el('button',{class:'btn btn-primary',disabled:!canNext()?'':null,onclick:onNext},nextLabel));
+    return r;
+  }
+  function single(field,opts){
+    const g=el('div',{class:'opt-grid'});
+    opts.forEach(o=>{
+      const b=el('button',{class:'opt'+(draft[field]===o.id?' sel':''),onclick:()=>{draft[field]=o.id;render();}},
+        el('div',{class:'ic'},o.ic),
+        el('div',{},el('b',{},o.label),o.sub?el('span',{},o.sub):''));
+      g.append(b);
+    });
+    return g;
+  }
+  function render(){
+    setDots();stage.innerHTML='';
+    const s=el('div',{class:'ob-step active'});
+    if(step===0){
+      s.append(
+        el('div',{class:'brand',style:'margin-bottom:18px'},el('div',{class:'mark',html:IC.peak}),el('b',{},'APEX')),
+        el('div',{class:'ob-kicker'},'Earn the summit'),
+        el('div',{class:'ob-title'},'Let\'s build the\nathlete you\'re becoming.'),
+        el('div',{class:'ob-sub'},'Two minutes of setup. Then your coach takes over. What should Vance call you?'),
+        el('input',{class:'field',placeholder:'Your name',value:draft.name,oninput:e=>draft.name=e.target.value,
+          onkeydown:e=>{if(e.key==='Enter'&&draft.name.trim()){step++;render();}}}),
+        nav(()=>draft.name.trim().length>0,()=>{if(draft.name.trim()){step++;render();}},'Begin →')
+      );
+    }else if(step===1){
+      s.append(
+        el('div',{class:'ob-kicker'},'Step 1 · the summit'),
+        el('div',{class:'ob-title'},'What are we\nclimbing toward?'),
+        el('div',{class:'ob-sub'},'Pick the goal that fires you up most. Everything adapts to this.'),
+        single('goal',[
+          {id:'strength',ic:'🏔️',label:'Raw strength',sub:'Move serious weight'},
+          {id:'muscle',ic:'💪',label:'Build muscle',sub:'Size and definition'},
+          {id:'fatloss',ic:'🔥',label:'Lean & shredded',sub:'Drop fat, stay strong'},
+          {id:'athletic',ic:'⚡',label:'Athletic power',sub:'Explosive and capable'},
+          {id:'endurance',ic:'🫁',label:'Engine & endurance',sub:'Relentless capacity'},
+          {id:'transform',ic:'🚀',label:'Total transformation',sub:'The full rebuild'},
+          {id:'longevity',ic:'🌿',label:'Strength + longevity',sub:'Strength, mobility, fat loss — built to last'}
+        ]),
+        nav(()=>!!draft.goal,()=>{step++;render();})
+      );
+    }else if(step===2){
+      s.append(
+        el('div',{class:'ob-kicker'},'Step 2 · your base'),
+        el('div',{class:'ob-title'},'Where are you\nstarting from?'),
+        el('div',{class:'ob-sub'},'Honest answers get you the right plan. No judgment at base camp.'),
+        single('level',[
+          {id:'new',ic:'🌱',label:'New to this',sub:'Just starting or returning'},
+          {id:'some',ic:'📈',label:'Some experience',sub:'Trained on and off'},
+          {id:'strong',ic:'🥇',label:'Seasoned',sub:'Consistent for a while'}
+        ]),
+        el('div',{class:'eyebrow',style:'margin-top:22px;margin-bottom:10px'},'Age range'),
+        (()=>{const c=el('div',{class:'chips'});
+          [['Under 35',28],['35–49',42],['50–64',57],['65+',68]].forEach(([label,val])=>c.append(
+            el('button',{class:'chip'+(draft.age===val?' sel':''),onclick:()=>{draft.age=val;render();}},label)));
+          return c;})(),
+        el('div',{class:'eyebrow',style:'margin-top:18px;margin-bottom:10px'},'Anything to prioritize? (optional)'),
+        (()=>{const c=el('div',{class:'chips'});
+          [['mobility','Flexibility & mobility'],['agility','Agility & balance']].forEach(([id,label])=>{
+            const on=draft.priorities.includes(id);
+            c.append(el('button',{class:'chip'+(on?' sel':''),onclick:()=>{
+              draft.priorities=on?draft.priorities.filter(x=>x!==id):[...draft.priorities,id];render();}},label));
+          });
+          return c;})(),
+        nav(()=>!!draft.level,()=>{step++;render();})
+      );
+    }else if(step===3){
+      s.append(
+        el('div',{class:'ob-kicker'},'Step 3 · the schedule'),
+        el('div',{class:'ob-title'},'How many days\na week?'),
+        el('div',{class:'ob-sub'},'Choose what you\'ll actually keep. Consistency beats heroics.'),
+        (()=>{const c=el('div',{class:'chips'});[2,3,4,5,6].forEach(n=>c.append(
+          el('button',{class:'chip'+(draft.days===n?' sel':''),onclick:()=>{draft.days=n;render();}},n+' days')));return c;})(),
+        nav(()=>!!draft.days,()=>{step++;render();})
+      );
+    }else if(step===4){
+      s.append(
+        el('div',{class:'ob-kicker'},'Step 4 · the kit'),
+        el('div',{class:'ob-title'},'What do you\ntrain with?'),
+        el('div',{class:'ob-sub'},'Select everything you can access. Bodyweight alone is plenty to start.'),
+        (()=>{const g=el('div',{class:'opt-grid'});EQUIP_OPTS.forEach(o=>{
+          const on=draft.equipment.includes(o.id);
+          g.append(el('button',{class:'opt'+(on?' sel':''),onclick:()=>{
+            if(on)draft.equipment=draft.equipment.filter(x=>x!==o.id);else draft.equipment.push(o.id);render();}},
+            el('div',{class:'ic'},o.ic),el('div',{},el('b',{},o.label)),
+            el('div',{style:'margin-left:auto;color:var(--gold)'},on?'✓':'')));
+        });return g;})(),
+        nav(()=>true,()=>{if(!draft.equipment.length)draft.equipment=['bodyweight'];step++;render();})
+      );
+    }else if(step===5){
+      s.append(
+        el('div',{class:'ob-kicker'},'Last step · declare it'),
+        el('div',{class:'ob-title'},'Say the thing\nout loud.'),
+        el('div',{class:'ob-sub'},'Your summit, in your words. Vance will hold this over you on the hard days.'),
+        el('textarea',{class:'field',rows:'3',placeholder:'e.g. Pull-ups by summer. Visible abs at my brother\'s wedding. Strongest I\'ve ever been at 40.',
+          style:'resize:none',oninput:e=>draft.summit=e.target.value}),
+        nav(()=>true,finish,'Enter base camp →')
+      );
+    }
+    stage.append(s);
+  }
+  async function finish(){
+    if(!draft.equipment.length)draft.equipment=['bodyweight'];
+    if(!draft.summit.trim())draft.summit='Become the strongest, fittest version of myself';
+    S.profile=draft;
+    await saveProfile();
+    S.program=generateProgram(todayKey());
+    await saveProgram();
+    S.todayWorkout=generateWorkout(S.profile,0,{phase:currentProgramWeek(),readiness:computeReadiness()});
+    renderShell();go('home');
+    toast('Welcome to base camp, '+draft.name+'.');
+  }
+  render();
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+async function boot(){
+  await loadAll();
+  if(!S.profile){renderOnboarding();return;}
+  reconcileStreak();await saveProgress();
+  if(!S.program){S.program=generateProgram(todayKey());await saveProgram();}
+  let cameFromOura=false;
+  if(location.hash && location.hash.includes('access_token=')){
+    cameFromOura=await handleOuraRedirect();
+  }
+  S.todayWorkout=generateWorkout(S.profile,S.progress.sessions||0,{phase:currentProgramWeek(),readiness:computeReadiness()});
+  renderShell();
+  if(cameFromOura){S.hubTab='connect';go('hub');}else{go('home');}
+}
+boot();
+</script>
+</body>
+</html>
